@@ -361,10 +361,10 @@ void main() {
       expect(
         webRedirectUrl(
           Uri.parse(
-            'https://haswium.github.io/Proyek-Telematika-APREVO/?code=abc#/',
+            'https://jwnbie.github.io/Proyek-Telematika-APREVO/?code=abc#/',
           ),
         ),
-        'https://haswium.github.io/Proyek-Telematika-APREVO/',
+        'https://jwnbie.github.io/Proyek-Telematika-APREVO/',
       );
       expect(
         webRedirectUrl(Uri.parse('http://localhost:5000/#/masuk')),

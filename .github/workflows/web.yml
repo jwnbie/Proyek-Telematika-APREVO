@@ -1,5 +1,5 @@
 # Versi web APREVO di GitHub Pages:
-# https://haswium.github.io/Proyek-Telematika-APREVO/
+# https://jwnbie.github.io/Proyek-Telematika-APREVO/
 # Dibuild ulang setiap ada push ke main. Langkah persiapan (secret dan
 # pengaturan Pages) ada di docs/deploy.md, bagian "Versi web".
 name: Web (GitHub Pages)

@@ -468,7 +468,7 @@ kali dan post-test sekali, siswa B hanya pre-test, siswa C belum mengerjakan.
 
 ## 28. Versi web di laptop (guru)
 
-Buka `https://haswium.github.io/Proyek-Telematika-APREVO/` di Chrome atau Edge di
+Buka `https://jwnbie.github.io/Proyek-Telematika-APREVO/` di Chrome atau Edge di
 laptop, dengan layar lebar (jendela penuh). Jalankan NVDA
 (<https://www.nvaccess.org>, gratis). Masuk sebagai guru.
 

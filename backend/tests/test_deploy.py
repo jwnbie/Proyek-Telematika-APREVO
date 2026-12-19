@@ -117,6 +117,16 @@ def preflight(client, origin):
 
 
 def test_versi_web_github_pages_diizinkan_cors(client):
+    response = preflight(client, "https://jwnbie.github.io")
+    assert response.status_code == 200
+    assert (
+        response.headers["access-control-allow-origin"]
+        == "https://jwnbie.github.io"
+    )
+
+
+def test_alamat_web_lama_masih_diizinkan_cors(client):
+    # Sementara, sampai semua guru memakai alamat jwnbie.github.io.
     response = preflight(client, "https://haswium.github.io")
     assert response.status_code == 200
     assert (

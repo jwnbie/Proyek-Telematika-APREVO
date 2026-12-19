@@ -62,7 +62,7 @@ Opsional, tambahkan sendiri kalau perlu:
 
 | Variabel | Kegunaan |
 |---|---|
-| `CORS_ORIGINS` | Origin web tambahan, dipisah koma. Versi web resmi (`https://haswium.github.io`) sudah diizinkan di kode, jadi biasanya tidak perlu diisi. Lihat bagian [Versi web](#versi-web-github-pages) |
+| `CORS_ORIGINS` | Origin web tambahan, dipisah koma. Versi web resmi (`https://jwnbie.github.io`) sudah diizinkan di kode, jadi biasanya tidak perlu diisi. Lihat bagian [Versi web](#versi-web-github-pages) |
 | `GEMINI_MODEL` | Model Gemini untuk semua fitur AI (deskripsi gambar, soal, foto, transkrip audio). Bawaan `gemini-3.5-flash-lite` |
 | `GEMINI_DELAY_SECONDS` | Jeda antar panggilan Gemini, bawaan 4 detik |
 | `GEMINI_RATE_LIMIT_PAUSE_SECONDS` | Jeda setelah kena batas Gemini, bawaan 30 detik |
@@ -307,8 +307,11 @@ menjadi siswa, sehingga pilihan Guru tidak berlaku.
    Untuk versi web, tambahkan juga:
 
    ```text
-   https://haswium.github.io/Proyek-Telematika-APREVO/**
+   https://jwnbie.github.io/Proyek-Telematika-APREVO/**
    ```
+
+   Alamat lama `https://haswium.github.io/Proyek-Telematika-APREVO/**` boleh
+   tetap ada sementara, lalu dihapus setelah semua guru pindah ke alamat baru.
 
    Di web, Supabase mengembalikan browser ke halaman yang sedang dibuka
    (`webRedirectUrl` di file yang sama), jadi alamat ini harus diizinkan.
@@ -349,8 +352,12 @@ menjadi siswa, sehingga pilihan Guru tidak berlaku.
 Guru bisa memakai APREVO di browser laptop, tanpa memasang apa pun:
 
 ```text
-https://haswium.github.io/Proyek-Telematika-APREVO/
+https://jwnbie.github.io/Proyek-Telematika-APREVO/
 ```
+
+Repo dipindah dari `haswium/Proyek-Telematika-APREVO` ke
+`jwnbie/Proyek-Telematika-APREVO`. Alamat lama
+`https://haswium.github.io/Proyek-Telematika-APREVO/` tidak diperbarui lagi.
 
 Kodenya sama dengan aplikasi Android, dan backend serta akunnya juga sama.
 Siswa tunanetra sebaiknya tetap memakai APK, karena TalkBack di aplikasi Android
@@ -363,7 +370,7 @@ tidak terbit.
 
 ### Persiapan (sekali, oleh pemilik repo)
 
-Langkah ini butuh akses admin ke repo `haswium/Proyek-Telematika-APREVO`.
+Langkah ini butuh akses admin ke repo `jwnbie/Proyek-Telematika-APREVO`.
 
 1. **Settings > Pages > Build and deployment > Source**: pilih **GitHub Actions**.
 2. **Settings > Secrets and variables > Actions > New repository secret**, buat
@@ -386,8 +393,9 @@ Langkah ini butuh akses admin ke repo `haswium/Proyek-Telematika-APREVO`.
 ### CORS di Render
 
 Browser hanya mengizinkan halaman web memanggil backend kalau backend menyebut
-origin halaman itu. Origin GitHub Pages (`https://haswium.github.io`, tanpa path
-repo) sudah diizinkan di `WEB_APP_ORIGIN` di `backend/main.py`, jadi **tidak ada
+origin halaman itu. Origin GitHub Pages (`https://jwnbie.github.io`, tanpa path
+repo) sudah diizinkan di `WEB_APP_ORIGIN` di `backend/main.py`. Origin lama
+`https://haswium.github.io` sementara tetap diizinkan di `OLD_WEB_APP_ORIGINS`, jadi **tidak ada
 yang perlu diisi di Render** selama backend sudah di-deploy dari `main` yang
 memuat perubahan ini.
 
@@ -401,8 +409,8 @@ CORS_ORIGINS=https://aprevo.example.id
 Lalu pilih **Save, rebuild, and deploy**. Cek dari laptop:
 
 ```bash
-curl -si -X OPTIONS https://aprevo-api.onrender.com/teacher/subjects   -H "Origin: https://haswium.github.io"   -H "Access-Control-Request-Method: GET" | grep -i access-control-allow-origin
-# access-control-allow-origin: https://haswium.github.io
+curl -si -X OPTIONS https://aprevo-api.onrender.com/teacher/subjects   -H "Origin: https://jwnbie.github.io"   -H "Access-Control-Request-Method: GET" | grep -i access-control-allow-origin
+# access-control-allow-origin: https://jwnbie.github.io
 ```
 
 ### Build web di laptop

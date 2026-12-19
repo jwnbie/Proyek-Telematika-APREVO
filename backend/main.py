@@ -216,11 +216,15 @@ LOCAL_ORIGIN_REGEX = (
 # hanya skema + host, tanpa path repo. Origin lain bisa ditambah lewat
 # CORS_ORIGINS. Login memakai token Bearer, bukan cookie, jadi origin yang
 # diizinkan tidak bisa memakai sesi orang lain.
-WEB_APP_ORIGIN = "https://haswium.github.io"
-EXTRA_CORS_ORIGINS = [WEB_APP_ORIGIN] + [
+WEB_APP_ORIGIN = "https://jwnbie.github.io"
+# Alamat lama sebelum repo pindah ke jwnbie. Sementara tetap diizinkan;
+# hapus setelah semua guru memakai alamat baru.
+OLD_WEB_APP_ORIGINS = ["https://haswium.github.io"]
+WEB_APP_ORIGINS = [WEB_APP_ORIGIN, *OLD_WEB_APP_ORIGINS]
+EXTRA_CORS_ORIGINS = WEB_APP_ORIGINS + [
     origin.strip()
     for origin in os.getenv("CORS_ORIGINS", "").split(",")
-    if origin.strip() and origin.strip() != WEB_APP_ORIGIN
+    if origin.strip() and origin.strip() not in WEB_APP_ORIGINS
 ]
 
 @asynccontextmanager

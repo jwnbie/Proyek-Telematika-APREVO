@@ -7,8 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const String kAuthRedirectUrl = 'id.aprevo.app://login-callback';
 
 /// Alamat kembali untuk versi web: halaman yang sedang dibuka, tanpa query dan
-/// fragmen. Contoh `https://haswium.github.io/Proyek-Telematika-APREVO/#/`
-/// menjadi `https://haswium.github.io/Proyek-Telematika-APREVO/`. Setelah
+/// fragmen. Contoh `https://jwnbie.github.io/Proyek-Telematika-APREVO/#/`
+/// menjadi `https://jwnbie.github.io/Proyek-Telematika-APREVO/`. Setelah
 /// kembali, `Supabase.initialize` menukar kode login sebelum aplikasi tampil,
 /// jadi layar pembuka langsung menemukan sesinya.
 String webRedirectUrl(Uri page) => Uri(
