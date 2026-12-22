@@ -175,8 +175,21 @@ void main() {
         home: Scaffold(body: Column(children: [AprevoLogo(), Text('APREVO')])),
       ),
     );
-    final image = tester.widget<Image>(find.byType(Image));
-    expect((image.image as AssetImage).assetName, AprevoLogo.asset);
+    // Logo dan garis tepi berpendarnya: dua gambar dari berkas yang sama,
+    // tanpa lingkaran putih di belakangnya.
+    final images = tester.widgetList<Image>(find.byType(Image));
+    for (final image in images) {
+      expect((image.image as AssetImage).assetName, AprevoLogo.asset);
+    }
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).shape == BoxShape.circle,
+      ),
+      findsNothing,
+    );
     expect(File(AprevoLogo.asset).existsSync(), isTrue);
     expect(_pngSize(AprevoLogo.asset), (1024, 1024));
     expect(find.bySemanticsLabel('APREVO'), findsOneWidget);
@@ -185,7 +198,7 @@ void main() {
         of: find.byType(ExcludeSemantics),
         matching: find.byType(Image),
       ),
-      findsOneWidget,
+      findsNWidgets(images.length),
     );
     handle.dispose();
   });

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -300,8 +302,9 @@ class StarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      // Tanpa `image: true`: node berperan gambar bisa membuat TalkBack
+      // menambahkan tebakan isi gambar sendiri ke label ini.
       label: '$stars dari 3 bintang',
-      image: true,
       excludeSemantics: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -328,29 +331,52 @@ class StarRow extends StatelessWidget {
   }
 }
 
-/// Logo APREVO (`assets/logo_aprevo.png`) di atas lingkaran putih, supaya
-/// gradasi ungunya tetap terlihat di latar ungu. Hanya hiasan; nama
-/// aplikasinya dibacakan dari teks di sebelahnya.
+/// Logo APREVO (`assets/logo_aprevo.png`) langsung di atas latar ungu tua,
+/// tanpa lingkaran putih. Supaya bagian ungu logo tetap terlihat, di
+/// belakangnya ada garis tepi tipis ungu muda yang sedikit berpendar: bentuk
+/// logo itu sendiri yang ditebalkan lalu dikaburkan, jadi tidak tampak
+/// seperti lingkaran. Hanya hiasan; nama aplikasinya dibacakan dari teks di
+/// sebelahnya.
 class AprevoLogo extends StatelessWidget {
   const AprevoLogo({super.key, this.size = 96});
 
-  /// Diameter lingkaran putih.
+  /// Lebar dan tinggi logo.
   final double size;
 
   static const String asset = 'assets/logo_aprevo.png';
 
   @override
   Widget build(BuildContext context) {
+    final logo = Image.asset(
+      asset,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    );
+    final edge = (size * 0.025).clamp(1.5, 4.0);
     return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.16),
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          shape: BoxShape.circle,
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ImageFiltered(
+              imageFilter: ui.ImageFilter.compose(
+                outer: ui.ImageFilter.blur(sigmaX: edge, sigmaY: edge),
+                inner: ui.ImageFilter.dilate(radiusX: edge, radiusY: edge),
+              ),
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(
+                  AppColors.lilac,
+                  BlendMode.srcIn,
+                ),
+                child: logo,
+              ),
+            ),
+            logo,
+          ],
         ),
-        child: Image.asset(asset, fit: BoxFit.contain),
       ),
     );
   }

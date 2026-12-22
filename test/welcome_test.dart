@@ -12,6 +12,7 @@ import 'package:aprevo/widgets/mascot.dart';
 import 'package:aprevo/widgets/playful.dart';
 
 import 'fake_server.dart';
+import 'odi_semantics.dart';
 
 Widget _welcome({bool animations = false}) => MaterialApp(
   builder: (context, child) => MediaQuery(
@@ -54,8 +55,8 @@ void main() {
 
     // Odi besar dan melambai, tetapi hiasan.
     final odi = tester.widget<Mascot>(find.byType(Mascot));
-    expect(odi.wave, isTrue);
-    expect(odi.decorative, isTrue);
+    expect(odi.mood, MascotMood.wave);
+    expectOdiSilent(tester);
     expect(odi.size, greaterThanOrEqualTo(200));
     expect(find.bySemanticsLabel(RegExp('maskot')), findsNothing);
 

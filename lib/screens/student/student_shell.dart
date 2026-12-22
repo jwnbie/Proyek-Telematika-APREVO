@@ -144,7 +144,9 @@ class StudentProgressTab extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 MascotBubble(
-                  mood: summary.stars > 0 ? MascotMood.cheer : MascotMood.happy,
+                  mood: summary.stars > 0
+                      ? MascotMood.cheer
+                      : MascotMood.reading,
                   text: groups.isEmpty
                       ? 'Belum ada kelas. Minta kode ke gurumu, lalu ketik '
                             'di tab Belajar.'

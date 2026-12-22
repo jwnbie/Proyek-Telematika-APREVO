@@ -15,9 +15,11 @@ import 'package:aprevo/screens/teacher/teacher_shell.dart';
 import 'package:aprevo/services/a11y_focus.dart';
 import 'package:aprevo/services/pronunciation.dart';
 import 'package:aprevo/services/settings.dart';
+import 'package:aprevo/widgets/mascot.dart';
 import 'package:aprevo/widgets/odi_tour.dart';
 
 import 'fake_server.dart';
+import 'odi_semantics.dart';
 
 void _signIn(UserRole role, {String? email}) {
   store.currentUser = Account(
@@ -152,6 +154,159 @@ void main() {
     expect(reader.focused, isEmpty);
     handle.dispose();
   });
+
+  testWidgets('tur: tidak ada teks teknis terbaca dan Odi tanpa semantics', (
+    tester,
+  ) async {
+    tallScreen(tester);
+    _server().install();
+    _signIn(UserRole.student);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_student());
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < studentTour.length; i++) {
+      expect(find.bySemanticsLabel(_bubble(studentTour, i)), findsOneWidget);
+      final spoken = allSpokenTexts(tester);
+      expect(
+        spoken.where(kTechnicalWords.hasMatch),
+        isEmpty,
+        reason: 'langkah ${i + 1}',
+      );
+      expectOdiSilent(tester);
+      // Yang terbaca di tur hanya ucapan Odi, elemen yang disorot, dan
+      // tombol-tombol tur.
+      final traversal = _traversal(tester).where((l) => l.isNotEmpty);
+      for (final label in traversal) {
+        expect(
+          label == _bubble(studentTour, i) ||
+              label.endsWith(readAloud(kExplainingSuffix)) ||
+              label == 'Panduan Odi' ||
+              const [
+                'Lanjut',
+                'Selesai',
+                kTryNowLabel,
+                'Kembali',
+                'Lewati panduan',
+              ].contains(label),
+          isTrue,
+          reason: 'label tak terduga di langkah ${i + 1}: $label',
+        );
+      }
+      if (i < studentTour.length - 1) {
+        await tester.tap(_button('Lanjut'));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(find.byType(Mascot), findsWidgets);
+    handle.dispose();
+  });
+
+  testWidgets('Coba sekarang memindahkan fokus ke elemen yang disorot', (
+    tester,
+  ) async {
+    tallScreen(tester);
+    _server().install();
+    _signIn(UserRole.student);
+    final handle = tester.ensureSemantics();
+    final reader = watchScreenReader(tester);
+    await tester.pumpWidget(_student());
+    await tester.pumpAndSettle();
+
+    // Langkah pertama tanpa sorotan: tanpa Coba sekarang.
+    expect(_button(kTryNowLabel), findsNothing);
+
+    // Langkah 2: kolom kode kelas.
+    await tester.tap(_button('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(_button(kTryNowLabel), findsOneWidget);
+    expect(find.bySemanticsLabel(kTryNowLabel), findsOneWidget);
+    final field = readAloud('Kolom Kode kelas$kExplainingSuffix');
+    expect(find.bySemanticsLabel(field), findsOneWidget);
+    // Node pengganti tepat di atas kolom yang disorot.
+    expect(
+      _hole(tester)!.contains(
+        tester.getCenter(find.widgetWithText(TextField, 'Kode kelas')),
+      ),
+      isTrue,
+    );
+
+    await tester.tap(_button(kTryNowLabel));
+    await tester.pump();
+    await tester.pump();
+    expect(reader.focusedOn(tester, find.bySemanticsLabel(field)), isTrue);
+
+    // Langkah 3 dan 4: tab di bilah bawah. Mengetuk elemen yang disorot
+    // menjalankan aksinya (pindah tab) dan tur lanjut.
+    await tester.tap(_button('Lanjut'));
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Lanjut'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(_bubble(studentTour, 3)), findsOneWidget);
+    final chatTab = readAloud(
+      'Tab Tanya AI, di bilah bawah, tab 2 dari 4$kExplainingSuffix',
+    );
+    expect(find.bySemanticsLabel(chatTab), findsOneWidget);
+    final node = tester.getSemantics(find.bySemanticsLabel(chatTab));
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      node.id,
+      SemanticsAction.tap,
+    );
+    await tester.pumpAndSettle();
+    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(bar.selectedIndex, 1);
+    expect(find.bySemanticsLabel(_bubble(studentTour, 4)), findsOneWidget);
+    handle.dispose();
+  });
+
+  for (final scale in const [1.0, 1.3, 2.0]) {
+    testWidgets('balon tidak menutupi sorotan di 360 dp, huruf x$scale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final role in UserRole.values) {
+        _server().install();
+        _signIn(role);
+        Settings.reset();
+        Settings.offerTour = true;
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          role == UserRole.teacher ? testApp(const TeacherShell()) : _student(),
+        );
+        await tester.pumpAndSettle();
+        final steps = tourFor(role);
+        for (var i = 0; i < steps.length; i++) {
+          final hole = _hole(tester);
+          if (steps[i].target != null) {
+            expect(hole, isNotNull, reason: '$role langkah ${i + 1}');
+          }
+          final card = tester.getRect(
+            find.descendant(
+              of: find.byType(OdiTourOverlay),
+              matching: find.byType(SingleChildScrollView),
+            ),
+          );
+          if (hole != null) {
+            expect(
+              card.overlaps(hole.inflate(6)),
+              isFalse,
+              reason: '$role langkah ${i + 1}: $card menimpa $hole',
+            );
+          }
+          if (i < steps.length - 1) {
+            await tester.ensureVisible(_button('Lanjut'));
+            await tester.tap(_button('Lanjut'));
+            await tester.pumpAndSettle();
+          }
+        }
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
 
   testWidgets('guru: semua langkah sampai Selesai, Kembali mundur', (
     tester,

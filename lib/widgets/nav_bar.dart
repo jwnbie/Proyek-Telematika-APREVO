@@ -53,6 +53,10 @@ class AprevoNavBar extends StatelessWidget {
               for (var i = 0; i < items.length; i++)
                 OdiTarget(
                   id: OdiTargets.tab(i),
+                  label:
+                      'Tab ${items[i].label}, di bilah bawah, '
+                      'tab ${i + 1} dari ${items.length}',
+                  onActivate: () => onChanged(i),
                   child: NavigationDestination(
                     icon: Icon(items[i].icon),
                     selectedIcon: Icon(items[i].selectedIcon),

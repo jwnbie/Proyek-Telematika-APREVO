@@ -7,6 +7,7 @@ import '../services/announce.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
+import 'mascot.dart';
 
 /// Memuat data dari backend dengan pesan yang dibacakan screen reader.
 ///
@@ -195,6 +196,9 @@ class _LoadViewState<T> extends State<LoadView<T>> {
     }
     if (_error != null) {
       return _wrap([
+        // Odi bingung: hiasan, tidak punya node semantics.
+        const Center(child: Mascot(size: 90, mood: MascotMood.confused)),
+        const SizedBox(height: 8),
         ErrorCard(key: ErrorCard.keyFor(_serial), message: _error!),
         const SizedBox(height: 16),
         PrimaryButton(
@@ -305,6 +309,9 @@ class LoadingMessage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Column(
           children: [
+            // Odi memeriksa: hiasan (label ada di Semantics di atas).
+            const Mascot(size: 90, mood: MascotMood.checking),
+            const SizedBox(height: 8),
             SizedBox(
               width: 40,
               height: 40,

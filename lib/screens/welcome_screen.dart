@@ -71,7 +71,7 @@ class WelcomeScreen extends StatelessWidget {
                 const ExcludeSemantics(
                   child: BounceIn(
                     delay: Duration(milliseconds: 150),
-                    child: Mascot(size: 220, wave: true, decorative: true),
+                    child: Mascot(size: 220, mood: MascotMood.wave),
                   ),
                 ),
                 const SizedBox(height: 8),

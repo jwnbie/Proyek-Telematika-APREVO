@@ -217,7 +217,10 @@ class _ChatTabScreenState extends State<ChatTabScreen> {
                       ? ListView(
                           padding: const EdgeInsets.all(20),
                           children: [
-                            const MascotBubble(text: kChooseMaterialFirst),
+                            const MascotBubble(
+                              text: kChooseMaterialFirst,
+                              mood: MascotMood.confused,
+                            ),
                             const SizedBox(height: 16),
                             PrimaryButton(
                               label: 'Pilih materi',
@@ -515,7 +518,10 @@ class _ConversationState extends State<_Conversation> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             children: [
               if (_messages.isEmpty && !_busy)
-                const MascotBubble(text: kOdiGreeting),
+                const MascotBubble(
+                  text: kOdiGreeting,
+                  mood: MascotMood.confused,
+                ),
               for (final (i, m) in _messages.indexed)
                 ChatBubble(
                   key: ValueKey('pesan-$i'),
@@ -561,7 +567,7 @@ class _OdiThinking extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(
           children: [
-            const Mascot(size: 64, mood: MascotMood.thinking, decorative: true),
+            const Mascot(size: 64, mood: MascotMood.checking),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

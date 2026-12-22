@@ -22,6 +22,7 @@ import 'package:aprevo/theme/app_theme.dart';
 import 'package:aprevo/widgets/mascot.dart';
 
 import 'fake_server.dart';
+import 'odi_semantics.dart';
 
 const _email = 'sari@contoh.id';
 
@@ -319,9 +320,7 @@ void main() {
     expect(_repeatedLabels(tester), isEmpty);
     expect(find.text(kOdiGreeting), findsOneWidget);
     // Odi hanya hiasan: semua gambar Odi disembunyikan dari screen reader.
-    final odis = tester.widgetList<Mascot>(find.byType(Mascot));
-    expect(odis, isNotEmpty);
-    expect(odis.every((m) => m.decorative), isTrue);
+    expectOdiSilent(tester);
     handle.dispose();
   });
 
@@ -404,7 +403,7 @@ void main() {
     expect(find.bySemanticsLabel(kOdiThinking), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (w) => w is Mascot && w.mood == MascotMood.thinking && w.decorative,
+        (w) => w is Mascot && w.mood == MascotMood.checking,
       ),
       findsOneWidget,
     );

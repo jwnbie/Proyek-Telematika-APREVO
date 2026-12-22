@@ -58,7 +58,7 @@ Periksa sambil mengerjakan layar-layar di bawah. Isi sekali di akhir.
 | U4 | Ukuran tombol | Semua tombol mudah diketuk dengan satu jari, tidak perlu presisi | | |
 | U5 | Pesan error dan umpan balik | Dibacakan **satu kali** saja, tidak dobel | | |
 | U6 | Pesan error yang sama muncul dua kali berturut-turut | Tetap dibacakan pada kali kedua | | |
-| U7 | Setelan > Aksesibilitas > Hapus animasi, lalu buka aplikasi | Odi, logo, dan putaran loading berhenti bergerak. Di layar sambutan Odi tampil diam dengan tentakel terangkat, tanpa pantulan | | |
+| U7 | Setelan > Aksesibilitas > Hapus animasi, lalu buka aplikasi | Odi, logo, dan putaran loading berhenti bergerak. Di layar sambutan Odi (pose melambai) tampil diam, tanpa pantulan dan goyangan | | |
 
 ## 1. Layar pembuka (splash)
 
@@ -67,6 +67,7 @@ Periksa sambil mengerjakan layar-layar di bawah. Isi sekali di akhir.
 | 1.1 | Buka aplikasi | "APREVO, judul", lalu "Into knowledge, endlessly accessible". Logo tidak dibacakan | | |
 | 1.2 | Tunggu sekitar 2 detik | Pindah sendiri ke layar sambutan | | |
 | 1.3 | Lihat layar (penguji yang melihat) | Latar gradasi ungu tua ke ungu dengan bukit ungu muda di bawah. Tidak ada gelembung atau lingkaran berdenyut | | |
+| 1.4 | Lihat logo pita APREVO (penguji yang melihat) | Logo langsung di atas ungu tua, **tanpa lingkaran putih** di belakangnya. Tepi logo bergaris tipis ungu muda yang sedikit berpendar sehingga bagian ungunya tetap terlihat | | |
 
 ## 2. Layar sambutan
 
@@ -75,7 +76,7 @@ Periksa sambil mengerjakan layar-layar di bawah. Isi sekali di akhir.
 | 2.1 | Geser kanan dari awal sampai akhir | Urutan: "APREVO, judul", "Into knowledge, endlessly accessible", "Hai, aku Odi! APREVO adalah media belajar interaktif...", "Masuk, tombol", "Daftar, tombol" | | |
 | 2.2 | Fokus ke "Daftar", ketuk dua kali | Layar Daftar terbuka | | |
 | 2.3 | Jelajah dengan sentuhan di tengah layar (Odi) dan di latar | Odi, logo, dan latar tidak dibacakan (hiasan) | | |
-| 2.4 | Lihat layar (penguji yang melihat) | Odi besar di tengah, muncul dengan pantulan kecil lalu melambai pelan. Hanya ungu tua, ungu muda, putih, kuning | | |
+| 2.4 | Lihat layar (penguji yang melihat) | Odi desain baru (pose melambai) besar di tengah, muncul dengan pantulan kecil lalu bergoyang pelan. Logo di samping APREVO tanpa lingkaran putih. Hanya ungu tua, ungu muda, putih, kuning | | |
 | 2.5 | Layar Masuk, Daftar, dan Pilih peran | Latar sama dengan layar sambutan, tanpa lengkung di pojok | | |
 
 ## 3. Layar Daftar
@@ -121,10 +122,15 @@ Uji sekali sebagai siswa dan sekali sebagai guru.
 | 5.1 | Masuk, tunggu beranda tampil | Fokus TalkBack langsung di ucapan Odi: "Odi, langkah 1 dari 7: Kenalan dengan Odi. Hai, aku Odi! ..." dibacakan utuh, tidak terpotong judul beranda | | |
 | 5.2 | Diam setelah ucapan selesai dibacakan | Fokus pindah sendiri ke "Lanjut, tombol" | | |
 | 5.3 | Ulangi 5.1, tapi segera geser kanan saat Odi bicara | Fokus tidak direbut kembali ke Lanjut | | |
-| 5.4 | Geser kanan dari ucapan Odi sampai habis | Urutan: ucapan Odi, "Lanjut", "Kembali" (redup di langkah 1), "Lewati panduan". Isi beranda dan menu bawah tidak bisa difokus selama tur | | |
+| 5.4 | Geser kanan dari ucapan Odi sampai habis | Urutan: ucapan Odi, "Lanjut", "Coba sekarang" (hanya di langkah yang menyorot elemen), "Kembali" (redup di langkah 1), "Lewati panduan", lalu elemen yang disorot dengan tambahan "sedang dijelaskan Odi". Isi beranda lainnya tidak bisa difokus selama tur | | |
+| 5.4a | Selama tur, geser pelan-pelan ke semua yang bisa difokus, termasuk menyentuh Odi, latar gelap, dan cincin kuning (jelajah sentuhan) | Yang terbaca **hanya** ucapan Odi ("Langkah X dari 7", judul, isi), tombol tur, dan elemen yang disorot. Tidak ada kata teknis seperti "pixel", "font", "warna merah", atau "overflowed". Odi dan cincin sorotan tidak dibacakan. Uji juga di versi web (Chrome Android + TalkBack) | | |
 | 5.5 | Ketuk dua kali Lanjut | Fokus pindah ke ucapan langkah 2 dan dibacakan. Siswa: "Gabung ke kelas"; guru: "Buat kelas" | | |
-| 5.6 | Lihat layar di langkah 2 (penguji yang melihat) | Kolom Kode kelas (siswa) atau tombol Buat Kelas (guru) disorot cincin kuning, sisa layar digelapkan ungu tua | | |
+| 5.6 | Lihat layar di langkah 2 (penguji yang melihat) | Kolom Kode kelas (siswa) atau tombol Buat Kelas (guru) disorot cincin kuning, sisa layar digelapkan ungu tua. Odi dan balon tidak menutupi cincin sorotan | | |
+| 5.6a | Dengarkan ucapan Odi di langkah yang menyorot elemen | Odi menyebut letak elemennya, misalnya "Tab Belajar ada di bilah bawah, paling kiri" atau "Kolom Kode kelas ada di tab Belajar, paling atas" | | |
+| 5.6b | Ketuk dua kali "Coba sekarang" | Fokus TalkBack pindah ke elemen yang disorot dan dibacakan, misalnya "Kolom Kode kelas, sedang dijelaskan Odi" atau "Tab Belajar, di bilah bawah, tab 1 dari 4, sedang dijelaskan Odi". Kotak fokus TalkBack tepat di cincin kuning | | |
+| 5.6c | Setelah 5.6b, ketuk dua kali elemen itu | Siswa di langkah tab: pindah ke tab itu. Tur lanjut ke langkah berikutnya dan fokus pindah ke ucapan Odi. Menekan Lanjut juga melanjutkan tur | | |
 | 5.7 | Langkah tab (Belajar, Tanya AI, Progres, Hasil, Profil) | Tab yang dijelaskan di menu bawah disorot; balon Odi pindah ke atas layar supaya tidak menutupi sorotan | | |
+| 5.7a | Setelan > Ukuran font paling besar (atau Tampilan > Ukuran tampilan besar), HP kecil, ulangi tur | Balon Odi tidak pernah menutupi cincin sorotan; kalau isinya panjang, balon bisa digulir. Odi mengecil lalu hilang saat huruf sangat besar; Kembali dan Lewati panduan ditumpuk. Tidak ada teks terpotong atau garis kuning-hitam | | |
 | 5.8 | Ketuk dua kali Kembali | Kembali ke langkah sebelumnya, ucapannya dibacakan | | |
 | 5.9 | Geser kiri/kanan dua jari atau gestur geser biasa di layar | Tidak ada gestur geser untuk pindah langkah; hanya tombol | | |
 | 5.10 | Sampai langkah terakhir | Tombol "Selesai" menggantikan Lanjut. Setelah diketuk: "Panduan Odi selesai. Bisa diputar ulang dari Profil." | | |

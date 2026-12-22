@@ -18,13 +18,17 @@ class OdiTargets {
   static String tab(int index) => 'tab-$index';
 }
 
-/// Satu langkah tur: judul, ucapan Odi, suasana Odi, dan elemen yang disorot
+/// Satu langkah tur: judul, ucapan Odi, pose Odi, dan elemen yang disorot
 /// (boleh tidak ada).
+///
+/// Sorotan kuning hanya terlihat mata, jadi ucapan Odi di langkah yang
+/// menyorot elemen selalu menyebut letaknya ("ada di bilah bawah, paling
+/// kiri"). Tombol "Coba sekarang" memindahkan fokus TalkBack ke elemennya.
 class OdiTourStep {
   const OdiTourStep({
     required this.title,
     required this.text,
-    this.mood = MascotMood.happy,
+    this.mood = MascotMood.reading,
     this.target,
   });
 
@@ -34,35 +38,36 @@ class OdiTourStep {
   final String? target;
 }
 
-/// Tur siswa. Kalau label tombol atau tab berubah, perbarui juga di sini.
+/// Tur siswa. Kalau label tombol, tab, atau letaknya berubah, perbarui juga
+/// di sini.
 const List<OdiTourStep> studentTour = [
   OdiTourStep(
     title: 'Kenalan dengan Odi',
     text:
         'Hai, aku Odi! Aku akan menemanimu belajar. Tekan Lanjut untuk tur '
         'singkat, atau Lewati panduan kalau sudah paham.',
-    mood: MascotMood.cheer,
+    mood: MascotMood.wave,
   ),
   OdiTourStep(
     title: 'Gabung ke kelas',
     text:
-        'Minta kode kelas 6 huruf dari gurumu. Ketik di kolom Kode kelas di '
-        'tab Belajar, lalu tekan Gabung.',
+        'Kolom Kode kelas ada di tab Belajar, paling atas, di bawah sapaan '
+        'Odi. Minta kode kelas 6 huruf dari gurumu, ketik di kolom itu, lalu '
+        'tekan tombol Gabung di bawahnya.',
     target: OdiTargets.joinCode,
   ),
   OdiTourStep(
     title: 'Tab Belajar',
     text:
-        'Tab Belajar berisi kelasmu. Pilih kelas, lalu pilih materi untuk '
-        'dibaca halaman demi halaman.',
+        'Tab Belajar ada di bilah bawah, paling kiri. Isinya kelasmu. Pilih '
+        'kelas, lalu pilih materi untuk dibaca halaman demi halaman.',
     target: 'tab-0',
   ),
   OdiTourStep(
     title: 'Tab Tanya AI',
     text:
-        'Di tab Tanya AI, kamu bisa bertanya padaku tentang materi, dengan '
-        'mengetik atau merekam suara.',
-    mood: MascotMood.thinking,
+        'Tab Tanya AI ada di bilah bawah, kedua dari kiri. Di sana kamu bisa '
+        'bertanya padaku tentang materi, dengan mengetik atau merekam suara.',
     target: 'tab-1',
   ),
   OdiTourStep(
@@ -74,38 +79,46 @@ const List<OdiTourStep> studentTour = [
   ),
   OdiTourStep(
     title: 'Tab Progres',
-    text: 'Tab Progres menunjukkan bintangmu dan materi yang sudah selesai.',
+    text:
+        'Tab Progres ada di bilah bawah, ketiga dari kiri. Isinya bintangmu '
+        'dan materi yang sudah selesai.',
+    mood: MascotMood.cheer,
     target: 'tab-2',
   ),
   OdiTourStep(
     title: 'Siap belajar',
     text:
-        'Panduan lengkap ada di tab Profil, menu Panduan. Tur ini bisa '
-        'diputar lagi dengan tombol Putar ulang panduan Odi. Selamat belajar!',
+        'Tab Profil ada di bilah bawah, paling kanan. Panduan lengkap ada di '
+        'menu Panduan di tab itu, dan tur ini bisa diputar lagi dengan tombol '
+        'Putar ulang panduan Odi. Selamat belajar!',
     mood: MascotMood.cheer,
     target: 'tab-3',
   ),
 ];
 
-/// Tur guru. Kalau label tombol atau tab berubah, perbarui juga di sini.
+/// Tur guru. Kalau label tombol, tab, atau letaknya berubah, perbarui juga
+/// di sini.
 const List<OdiTourStep> teacherTour = [
   OdiTourStep(
     title: 'Kenalan dengan Odi',
     text:
         'Hai, aku Odi! Aku akan membantumu menyiapkan kelas untuk siswa '
         'tunanetra. Tekan Lanjut untuk tur singkat, atau Lewati panduan.',
-    mood: MascotMood.cheer,
+    mood: MascotMood.wave,
   ),
   OdiTourStep(
     title: 'Buat kelas',
-    text: 'Tekan Buat Kelas, lalu ketik nama kelas, misalnya 7A Geografi.',
+    text:
+        'Tombol Buat Kelas ada di tab Kelas, di bawah penjelasan kode akses. '
+        'Tekan tombol itu, lalu ketik nama kelas, misalnya 7A Geografi.',
     target: OdiTargets.createClass,
   ),
   OdiTourStep(
     title: 'Bagikan kode',
     text:
-        'Setiap kelas punya kode akses 6 huruf. Bagikan kode itu ke siswa '
-        'supaya mereka bisa bergabung. Tombol Salin menyalin kodenya.',
+        'Tab Kelas ada di bilah bawah, paling kiri. Setiap kelas punya kode '
+        'akses 6 huruf. Bagikan kode itu ke siswa supaya mereka bisa '
+        'bergabung. Tombol Salin menyalin kodenya.',
     target: 'tab-0',
   ),
   OdiTourStep(
@@ -119,20 +132,22 @@ const List<OdiTourStep> teacherTour = [
     text:
         'AI bisa salah. Periksa teks dan deskripsi gambar, buat pre-test dan '
         'post-test, lalu nyalakan Publikasikan ke siswa.',
-    mood: MascotMood.thinking,
+    mood: MascotMood.checking,
   ),
   OdiTourStep(
     title: 'Lihat Insight',
     text:
-        'Tab Hasil berisi nilai tiap materi. Di dalam kelas, buka Progres '
-        'siswa lalu Insight AI kelas untuk ringkasan perkembangan siswa.',
+        'Tab Hasil ada di bilah bawah, ketiga dari kiri. Isinya nilai tiap '
+        'materi. Di dalam kelas, buka Progres siswa lalu Insight AI kelas '
+        'untuk ringkasan perkembangan siswa.',
     target: 'tab-2',
   ),
   OdiTourStep(
     title: 'Siap mengajar',
     text:
-        'Panduan lengkap ada di tab Profil, menu Panduan. Tur ini bisa '
-        'diputar lagi dengan tombol Putar ulang panduan Odi.',
+        'Tab Profil ada di bilah bawah, paling kanan. Panduan lengkap ada di '
+        'menu Panduan di tab itu, dan tur ini bisa diputar lagi dengan tombol '
+        'Putar ulang panduan Odi.',
     mood: MascotMood.cheer,
     target: 'tab-3',
   ),

@@ -40,7 +40,7 @@ class _ProfileTabState extends State<ProfileTab> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Center(child: Mascot(size: 140)),
+            const Center(child: Mascot(size: 140, mood: MascotMood.wave)),
             const SizedBox(height: 8),
             Semantics(
               header: true,

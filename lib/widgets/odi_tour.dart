@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../data/app_store.dart';
 import '../data/odi_tour.dart';
@@ -123,15 +125,36 @@ class _OdiTourLayerState extends State<OdiTourLayer> {
   }
 }
 
+/// Label tombol yang memindahkan fokus TalkBack ke elemen yang disorot.
+/// Publik untuk tes.
+const String kTryNowLabel = 'Coba sekarang';
+
+/// Tambahan label elemen yang sedang disorot. Publik untuk tes.
+const String kExplainingSuffix = ', sedang dijelaskan Odi';
+
+/// Jarak minimum antara balon Odi dan cincin sorotan.
+const double _kHoleGap = 16;
+
 /// Tur Odi di atas layar asli: lapisan ungu tua dengan lubang bercincin
 /// kuning di elemen yang sedang dijelaskan, Odi dengan balon ucapan, dan
-/// tombol Lanjut, Kembali, Lewati panduan.
+/// tombol Lanjut, Coba sekarang, Kembali, Lewati panduan.
 ///
 /// Layar di bawahnya tidak bisa disentuh dan disembunyikan dari TalkBack
-/// (`BlockSemantics`) selama tur. Setiap langkah, fokus TalkBack pindah ke
-/// ucapan Odi (yang lalu dibacakan), dan setelah perkiraan waktu bacanya ke
-/// tombol Lanjut, kecuali siswa sudah memindahkan fokus sendiri. Tanpa
-/// geser; tombol kembali Android menutup tur.
+/// (`BlockSemantics`) selama tur, kecuali elemen yang disorot: di atasnya
+/// dipasang node pengganti berlabel "(nama elemen), sedang dijelaskan Odi"
+/// yang bisa difokus dan diketuk ([OdiTarget]). Tombol Coba sekarang
+/// memindahkan fokus TalkBack ke node itu; mengetuknya menjalankan aksi
+/// elemen lalu tur lanjut.
+///
+/// Setiap langkah, fokus TalkBack pindah ke ucapan Odi (yang lalu
+/// dibacakan), dan setelah perkiraan waktu bacanya ke tombol Lanjut, kecuali
+/// siswa sudah memindahkan fokus sendiri. Tanpa geser; tombol kembali
+/// Android menutup tur.
+///
+/// Yang dibaca TalkBack hanya: ucapan Odi (langkah, judul, isi), elemen yang
+/// disorot, dan tombol. Odi, lapisan, dan cincin sorotan tidak punya node.
+/// Balon selalu di sisi sorotan yang lebih lega, jadi tidak pernah menutupi
+/// elemen yang disorot, juga di layar 360 dp dan huruf yang diperbesar.
 class OdiTourOverlay extends StatefulWidget {
   const OdiTourOverlay({super.key, required this.steps, required this.onClose});
 
@@ -148,7 +171,9 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
 
   final _bubbleKey = GlobalKey(debugLabel: 'ucapan Odi');
   final _nextKey = GlobalKey(debugLabel: 'tombol Lanjut');
+  final _targetKey = GlobalKey(debugLabel: 'elemen yang disorot');
   final _nextFocus = FocusNode(debugLabel: 'tombol Lanjut');
+  final _targetFocus = FocusNode(debugLabel: 'elemen yang disorot');
 
   Timer? _focusTimer;
   Timer? _graceTimer;
@@ -156,6 +181,15 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
 
   OdiTourStep get _step => widget.steps[_index];
   bool get _last => _index == widget.steps.length - 1;
+
+  /// Label elemen yang sedang disorot, atau `null` kalau tidak ada yang
+  /// disorot (tidak ada target, atau elemennya tidak terlihat).
+  String? get _targetLabel {
+    final target = _step.target;
+    if (target == null || _hole == null) return null;
+    final label = OdiTarget.labelOf(target);
+    return label == null ? null : '$label$kExplainingSuffix';
+  }
 
   @override
   void initState() {
@@ -166,8 +200,9 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Ukuran layar berubah (diputar): ukur ulang sorotan.
+    // Ukuran layar berubah (diputar) atau huruf diperbesar: ukur ulang.
     MediaQuery.sizeOf(context);
+    MediaQuery.textScalerOf(context);
     _measureLater();
   }
 
@@ -175,6 +210,7 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
   void dispose() {
     _cancelAutoFocus();
     _nextFocus.dispose();
+    _targetFocus.dispose();
     super.dispose();
   }
 
@@ -254,17 +290,56 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
     _showStep();
   }
 
+  void _next() => _last ? _close(kTourDoneMessage) : _go(_index + 1);
+
   void _close(String message) {
     _cancelAutoFocus();
     announce(message);
     widget.onClose();
   }
 
+  /// Coba sekarang: fokus TalkBack (dan fokus keyboard) pindah ke elemen
+  /// yang disorot, yang lalu dibacakan dengan tambahan "sedang dijelaskan
+  /// Odi".
+  void _tryNow() {
+    _cancelAutoFocus();
+    _targetFocus.requestFocus();
+    moveScreenReaderFocus(_targetKey);
+  }
+
+  /// Elemen yang disorot diketuk: jalankan aksinya (misalnya pindah tab),
+  /// lalu tur lanjut.
+  void _activateTarget() {
+    final target = _step.target;
+    if (target == null) return;
+    OdiTarget.activate(target);
+    _next();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+    final media = MediaQuery.of(context);
+    final size = media.size;
+    final safe = media.padding;
     final hole = _hole;
-    final cardOnTop = hole != null && hole.center.dy > size.height / 2;
+
+    // Balon di sisi sorotan yang lebih lega, tidak pernah menimpanya.
+    var top = safe.top;
+    var bottom = safe.bottom;
+    var cardAbove = false;
+    if (hole != null) {
+      final guard = hole.inflate(_kHoleGap);
+      final above = guard.top - safe.top;
+      final below = size.height - safe.bottom - guard.bottom;
+      cardAbove = above > below;
+      if (cardAbove) {
+        bottom = math.max(size.height - guard.top, safe.bottom);
+      } else {
+        top = math.max(guard.bottom, safe.top);
+      }
+    }
+    final targetLabel = _targetLabel;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -274,6 +349,7 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
         child: Semantics(
           scopesRoute: true,
           explicitChildNodes: true,
+          label: 'Panduan Odi',
           child: Material(
             type: MaterialType.transparency,
             child: Theme(
@@ -298,22 +374,54 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
                         ),
                       ),
                     ),
-                    Align(
-                      alignment: cardOnTop
-                          ? Alignment.topCenter
-                          : Alignment.bottomCenter,
-                      child: SafeArea(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: kContentMaxWidth,
-                          ),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                            child: _card(),
+                    Positioned(
+                      left: safe.left,
+                      right: safe.right,
+                      top: top,
+                      bottom: bottom,
+                      child: Semantics(
+                        sortKey: const OrdinalSortKey(0),
+                        child: Align(
+                          alignment: hole == null || cardAbove
+                              ? Alignment.bottomCenter
+                              : Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: kContentMaxWidth,
+                            ),
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                16,
+                                12,
+                              ),
+                              child: _card(showTry: targetLabel != null),
+                            ),
                           ),
                         ),
                       ),
                     ),
+                    // Pengganti elemen yang disorot: bisa difokus TalkBack
+                    // dan diketuk, tepat di atas elemennya.
+                    if (hole != null && targetLabel != null)
+                      Positioned.fromRect(
+                        rect: hole,
+                        child: Semantics(
+                          key: _targetKey,
+                          sortKey: const OrdinalSortKey(1),
+                          container: true,
+                          button: true,
+                          label: readAloud(targetLabel),
+                          onTap: _activateTarget,
+                          excludeSemantics: true,
+                          child: InkWell(
+                            focusNode: _targetFocus,
+                            borderRadius: BorderRadius.circular(18),
+                            onTap: _activateTarget,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -324,80 +432,94 @@ class _OdiTourOverlayState extends State<OdiTourOverlay> {
     );
   }
 
-  Widget _card() {
+  Widget _card({required bool showTry}) {
     final step = _step;
+    final width = MediaQuery.sizeOf(context).width;
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    // Layar sempit atau huruf besar: Odi mengecil, lalu hilang, supaya teks
+    // dan tombol tetap lega. Tombol Kembali/Lewati ditumpuk.
+    final showOdi = scale < 1.6;
+    final odiSize = width < 400 || scale > 1.2 ? 56.0 : 88.0;
+    final stackButtons = scale >= 1.6 || (width < 400 && scale > 1.2);
+
+    final bubble = Semantics(
+      key: _bubbleKey,
+      container: true,
+      label: readAloud(_label(_index)),
+      excludeSemantics: true,
+      child: AppCard(
+        color: AppColors.white,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Langkah ${_index + 1} dari ${widget.steps.length}',
+              style: AppType.bodySmall,
+            ),
+            const SizedBox(height: 2),
+            Text(step.title, style: AppType.titleMedium),
+            const SizedBox(height: 6),
+            Text(step.text, style: AppType.bodyLarge),
+          ],
+        ),
+      ),
+    );
+
+    final back = OutlinedButton.icon(
+      icon: const Icon(Icons.arrow_back),
+      label: const Text('Kembali'),
+      onPressed: _index == 0 ? null : () => _go(_index - 1),
+    );
+    final skip = OutlinedButton.icon(
+      icon: const Icon(Icons.close),
+      label: const Text('Lewati panduan'),
+      onPressed: () => _close(kTourSkippedMessage),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            ExcludeSemantics(
-              child: Mascot(
-                size: 88,
-                mood: step.mood,
-                wave: _index == 0,
-                decorative: true,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                key: _bubbleKey,
-                container: true,
-                label: readAloud(_label(_index)),
-                excludeSemantics: true,
-                child: AppCard(
-                  color: AppColors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Langkah ${_index + 1} dari ${widget.steps.length}',
-                        style: AppType.bodySmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(step.title, style: AppType.titleMedium),
-                      const SizedBox(height: 6),
-                      Text(step.text, style: AppType.bodyLarge),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        if (showOdi)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Mascot(size: odiSize, mood: step.mood),
+              const SizedBox(width: 8),
+              Expanded(child: bubble),
+            ],
+          )
+        else
+          bubble,
         const SizedBox(height: 12),
         PrimaryButton(
           label: _last ? 'Selesai' : 'Lanjut',
           icon: _last ? Icons.check : Icons.arrow_forward,
           labelKey: _nextKey,
           focusNode: _nextFocus,
-          onPressed: _last
-              ? () => _close(kTourDoneMessage)
-              : () => _go(_index + 1),
+          onPressed: _next,
         ),
+        if (showTry) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.touch_app_outlined),
+            label: const Text(kTryNowLabel),
+            onPressed: _tryNow,
+          ),
+        ],
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Kembali'),
-                onPressed: _index == 0 ? null : () => _go(_index - 1),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.close),
-                label: const Text('Lewati panduan'),
-                onPressed: () => _close(kTourSkippedMessage),
-              ),
-            ),
-          ],
-        ),
+        if (stackButtons) ...[
+          back,
+          const SizedBox(height: 8),
+          skip,
+        ] else
+          Row(
+            children: [
+              Expanded(child: back),
+              const SizedBox(width: 8),
+              Expanded(child: skip),
+            ],
+          ),
       ],
     );
   }

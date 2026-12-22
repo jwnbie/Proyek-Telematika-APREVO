@@ -577,9 +577,7 @@ class _QuizRunnerState extends State<_QuizRunner> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const ExcludeSemantics(
-          child: Center(child: Mascot(size: 120, decorative: true)),
-        ),
+        const ExcludeSemantics(child: Center(child: Mascot(size: 120))),
         const SizedBox(height: 16),
         Semantics(
           container: true,
@@ -669,6 +667,8 @@ class _QuizRunnerState extends State<_QuizRunner> {
       child: AppCard(
         child: Row(
           children: [
+            const Mascot(size: 56, mood: MascotMood.checking),
+            const SizedBox(width: 8),
             SizedBox(
               width: 28,
               height: 28,
@@ -708,8 +708,7 @@ class _QuizRunnerState extends State<_QuizRunner> {
                 children: [
                   Mascot(
                     size: 76,
-                    mood: _correct ? MascotMood.cheer : MascotMood.oops,
-                    decorative: true,
+                    mood: _correct ? MascotMood.cheer : MascotMood.confused,
                   ),
                   const SizedBox(width: 10),
                   Icon(

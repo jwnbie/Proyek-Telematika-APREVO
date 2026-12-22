@@ -48,7 +48,7 @@ class ChatBubble extends StatelessWidget {
           : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Mascot(size: 40, decorative: true),
+                const Mascot(size: 40),
                 const SizedBox(width: 8),
                 Expanded(child: bubble),
               ],

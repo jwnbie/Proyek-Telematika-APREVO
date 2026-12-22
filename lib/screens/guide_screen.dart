@@ -193,7 +193,7 @@ class _GuideScreenState extends State<GuideScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         const ExcludeSemantics(
-          child: Center(child: Mascot(size: 110, decorative: true)),
+          child: Center(child: Mascot(size: 110, mood: MascotMood.wave)),
         ),
         const SizedBox(height: 8),
         _title('Daftar isi'),
@@ -243,7 +243,7 @@ class _GuideScreenState extends State<GuideScreen> {
         ExcludeSemantics(
           child: Center(
             child: mood != null
-                ? Mascot(size: 140, mood: mood, decorative: true)
+                ? Mascot(size: 140, mood: mood)
                 : Container(
                     width: 140,
                     height: 140,

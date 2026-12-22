@@ -122,9 +122,13 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
       appBar: aprevoAppBar('Kelas'),
       body: SafeArea(
         child: ListView(
+          // Kolom Kode kelas harus sudah dibangun walau huruf sangat besar
+          // mendorongnya ke bawah layar, supaya tur Odi bisa menyorotnya.
+          cacheExtent: 1500,
           padding: const EdgeInsets.all(20),
           children: [
             MascotBubble(
+              mood: MascotMood.wave,
               text:
                   'Halo, ${widget.studentName}! Aku Odi. Masukkan '
                   'kode $kAccessCodeLength huruf dari gurumu untuk '
@@ -133,6 +137,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
             const SizedBox(height: 16),
             OdiTarget(
               id: OdiTargets.joinCode,
+              label: 'Kolom Kode kelas',
               child: TextField(
                 controller: _code,
                 enabled: !_joining,

@@ -47,9 +47,8 @@ class _ResultScreenState extends State<ResultScreen> {
   int get _stars => starsFor(widget.score, widget.total);
 
   MascotMood get _mood {
-    if (_stars == 3) return MascotMood.cheer;
-    if (_stars == 0) return MascotMood.oops;
-    return MascotMood.happy;
+    if (_stars == 0) return MascotMood.reading;
+    return MascotMood.cheer;
   }
 
   /// Apresiasi dari Odi, berbeda untuk tiap jumlah bintang.
@@ -130,7 +129,7 @@ class _ResultScreenState extends State<ResultScreen> {
           children: [
             // Hiasan: hasilnya ada di ringkasan di bawah, jadi fokus pertama
             // TalkBack tidak berhenti di deskripsi Odi yang panjang.
-            Center(child: Mascot(size: 150, mood: _mood, decorative: true)),
+            Center(child: Mascot(size: 150, mood: _mood)),
             const SizedBox(height: 8),
             // Seluruh hasil dibaca TalkBack sebagai satu pesan utuh.
             Semantics(

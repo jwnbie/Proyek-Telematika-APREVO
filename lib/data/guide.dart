@@ -31,9 +31,9 @@ class GuideChapter {
   final List<GuidePage> pages;
 }
 
-const _odiHappy = GuideArt.odi(MascotMood.happy);
+const _odiHappy = GuideArt.odi(MascotMood.reading);
 const _odiCheer = GuideArt.odi(MascotMood.cheer);
-const _odiThinking = GuideArt.odi(MascotMood.thinking);
+const _odiThinking = GuideArt.odi(MascotMood.checking);
 
 const studentGuide = [
   GuideChapter('Kelas', Icons.groups_outlined, [

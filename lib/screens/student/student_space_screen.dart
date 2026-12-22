@@ -139,7 +139,7 @@ class _JourneyBody extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         MascotBubble(
-          mood: post != null ? MascotMood.cheer : MascotMood.happy,
+          mood: post != null ? MascotMood.cheer : MascotMood.reading,
           text: _guide(pre, post),
         ),
         const SizedBox(height: 16),

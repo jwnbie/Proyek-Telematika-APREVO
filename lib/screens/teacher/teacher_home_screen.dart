@@ -60,6 +60,10 @@ class TeacherHomeScreen extends StatelessWidget {
             label: 'Cari kelas',
             noun: 'kelas',
             builder: (context, visible, searchBox) => ListView(
+              // Tombol Buat Kelas harus sudah dibangun walau huruf sangat
+              // besar mendorongnya ke bawah layar, supaya tur Odi bisa
+              // menggulir ke sana dan menyorotnya.
+              cacheExtent: 1500,
               padding: const EdgeInsets.all(20),
               children: [
                 HeroCard(
@@ -100,6 +104,7 @@ class TeacherHomeScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 OdiTarget(
                   id: OdiTargets.createClass,
+                  label: 'Tombol Buat Kelas',
                   child: PrimaryButton(
                     label: 'Buat Kelas',
                     icon: Icons.add_circle_outline,
