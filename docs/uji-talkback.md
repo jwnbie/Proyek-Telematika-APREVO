@@ -639,12 +639,15 @@ Siapkan materi tempel teks dan kuis berisi rumus, misalnya halaman
 |---|---|---|---|---|
 | 35.1 | Siswa membaca halaman itu | Di layar tetap simbol. TalkBack: "Luas persegi L sama dengan s pangkat dua" | | |
 | 35.2 | Butir daftar pecahan | "Butir 1 dari 1: satu per dua tambah satu per empat sama dengan tiga per empat" | | |
-| 35.3 | Paragraf negatif dan akar | "x sama dengan negatif 2 dan akar buka kurung x tambah 7 tutup kurung sama dengan akar 5" | | |
+| 35.3 | Paragraf negatif dan akar | "x sama dengan negatif 2 dan akar dari x tambah 7, akhir akar sama dengan akar 5" | | |
 | 35.4 | Kata biasa | "anak-anak", "dan/atau", "17/08/1945", dan "(misalnya Januari)" dibaca seperti biasa, tanpa "kurang", "bagi", atau "buka kurung" | | |
 | 35.5 | Soal dan pilihan | Soal: "Berapa 3 pangkat dua tambah 4 pangkat dua?". Pilihan: "Pilihan C, negatif 7" | | |
 | 35.6 | Jawab, dengar umpan balik | "Jawabanmu: Pilihan A, 25" | | |
 | 35.7 | Lihat ulang jawaban dan pembahasan (setelah tenggat) | Pembahasan: "3 pangkat dua tambah 4 pangkat dua sama dengan 9 tambah 16 sama dengan 25", tanpa simbol yang dibaca sebagai tanda baca | | |
-| 35.8 | Guru: unggah foto rumus dan buat soal matematika dengan AI | Rumus tetap ada di teks halaman dengan simbol (x², 1/2, √). Kunci soal hitungan benar, pembahasan menunjukkan langkah hitung | | |
+| 35.9 | Batas akar dan pecahan: tempel paragraf berisi enam baris `√(a/b + e)`, `√(a/b) + e`, `√a/b + e`, `√a/(b + e)`, `√9 + 16`, `√(9 + 16)`, lalu baca dengan TalkBack | Berturut-turut: "akar dari a per b tambah e, akhir akar"; "akar dari a per b, akhir akar, tambah e"; "pecahan, pembilang akar a, penyebut b, akhir pecahan, tambah e"; "pecahan, pembilang akar a, penyebut b tambah e, akhir pecahan"; "akar 9, akhir akar, tambah 16"; "akar dari 9 tambah 16, akhir akar". Di layar tetap simbol | | |
+| 35.10 | Akar tunggal, akar pangkat tiga, bersarang | `√9 = 3` dibaca "akar 9 sama dengan 3" (tanpa "akhir akar"). `∛(x + 1)` "akar pangkat tiga dari x tambah 1, akhir akar". `√(√x + 1)` "akar dari akar x, akhir akar, tambah 1, akhir akar". `√(x² + y²)` "akar dari x pangkat dua tambah y pangkat dua, akhir akar" | | |
+| 35.11 | Pecahan sederhana dan tulisan biasa | `1/2` tetap "satu per dua", `a/b` "a per b". "dan/atau", "km/jam", dan tanggal 17/08/1945 tidak berubah | | |
+| 35.8 | Guru: unggah foto rumus dan buat soal matematika dengan AI | Rumus tetap ada di teks halaman dengan simbol (x², 1/2, √). Isi akar dan penyebut yang lebih dari satu suku selalu berkurung, misalnya √(x + 1) dan 1/(x + 1). Kunci soal hitungan benar, pembahasan menunjukkan langkah hitung | | |
 
 ## 35a. Pelafalan singkatan
 

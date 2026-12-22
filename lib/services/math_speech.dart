@@ -18,7 +18,23 @@
 ///   bukan kurung keterangan biasa ("(misalnya kemarau)").
 ///
 /// Operan adalah angka, variabel satu huruf, pi, pangkat, persen, pecahan,
-/// atau kurung matematika.
+/// akar, atau kurung matematika.
+///
+/// Akar dan pecahan bertingkat diberi batas yang jelas (permintaan guru SLB):
+///
+/// * Akar berkurung mencakup isi kurungnya dan selalu ditutup "akhir akar":
+///   √(9 + 16) "akar dari 9 tambah 16, akhir akar". Kurungnya tidak dibaca.
+/// * Akar tanpa kurung hanya mencakup satu operan tepat setelahnya (angka,
+///   variabel, pi, akar lain, boleh berpangkat). "akhir akar" hanya dibaca
+///   kalau hitungan berlanjut: √9 "akar 9", √9 + 16 "akar 9, akhir akar,
+///   tambah 16". Sama dengan dan perbandingan (√9 = 3) tidak membuat batas
+///   rancu, jadi tanpa "akhir akar".
+/// * Pecahan `a/b` tanpa spasi yang pembilang atau penyebutnya akar, kurung,
+///   atau berpangkat dibaca "pecahan, pembilang ..., penyebut ..., akhir
+///   pecahan": √a/(b + e) "pecahan, pembilang akar a, penyebut b tambah e,
+///   akhir pecahan". Pecahan sederhana tetap "satu per dua" atau "a per b".
+/// * ∛ dibaca "akar pangkat tiga" dengan aturan yang sama; akar boleh
+///   bersarang.
 ///
 /// Prompt AI di backend (`ai_client.py`, MATH_FORMAT_RULES) menulis rumus
 /// dengan simbol-simbol ini, jadi semuanya terbaca.
@@ -110,6 +126,17 @@ bool _isDigit(String c) {
 final RegExp _letter = RegExp(r'[A-Za-zÀ-ÖØ-öø-ÿ]');
 
 bool _isLetter(String c) => _letter.hasMatch(c);
+
+bool _isSuperscript(String c) => _superscripts.containsKey(c);
+
+/// Panjang kata huruf yang mulai di [index] (ke kanan).
+int _letterRun(String s, int index) {
+  var end = index;
+  while (end < s.length && _isLetter(s[end])) {
+    end++;
+  }
+  return end - index;
+}
 
 /// Panjang kata huruf yang memuat posisi [index].
 int _wordLength(String s, int index) {
@@ -232,8 +259,27 @@ String _numberText(String digits) {
     },
   );
 
-  // Pecahan bilangan bulat tanpa spasi. "6 / 3" dengan spasi tetap "bagi".
+  // Akar dan pecahan bertingkat: diganti penanda [_fractionMark] yang
+  // membawa teks lisannya. [raw] menyimpan teks asli tiap penanda, supaya
+  // isi kurung yang memuat penanda bisa dibaca ulang dari teks aslinya.
   final fractions = <String>[];
+  final raw = <String>[];
+  String restore(String t) => t.replaceAllMapped(
+    RegExp('([$_dateMark$_fractionMark])(\\d+)\\1'),
+    (m) =>
+        m[1] == _dateMark ? protected[int.parse(m[2]!)] : raw[int.parse(m[2]!)],
+  );
+  String spoken(String t) => _convert(restore(t)).$1;
+  String mark(String text, String source) {
+    fractions.add(text);
+    raw.add(restore(source));
+    return '$_fractionMark${fractions.length - 1}$_fractionMark';
+  }
+
+  s = _markRoots(s, spoken, mark);
+  s = _markFractions(s, spoken, mark);
+
+  // Pecahan bilangan bulat tanpa spasi. "6 / 3" dengan spasi tetap "bagi".
   s = s.replaceAllMapped(RegExp(r'(?<![\d.,/])(\d+)/(\d+)(?![\d.,/])'), (m) {
     fractions.add('${_numberText(m[1]!)} per ${_numberText(m[2]!)}');
     return '$_fractionMark${fractions.length - 1}$_fractionMark';
@@ -354,6 +400,211 @@ String _numberText(String digits) {
       .replaceAllMapped(RegExp(r' ([,.;:?!])'), (m) => m[1]!)
       .trim();
   return (cleaned, changed);
+}
+
+/// Ujung operan sederhana yang mulai di [p] (angka, variabel, pi, penanda,
+/// akar, atau kurung), termasuk pangkat sesudahnya; -1 kalau bukan operan.
+int _operandEnd(String s, int p) {
+  if (p >= s.length) return -1;
+  final c = s[p];
+  int end;
+  if (c == _fractionMark || c == _dateMark) {
+    final close = s.indexOf(c, p + 1);
+    if (close < 0) return -1;
+    end = close + 1;
+  } else if (c == '(') {
+    final close = _closingOf(s, p);
+    if (close < 0) return -1;
+    end = close + 1;
+  } else if (c == '√' || c == '∛') {
+    end = _rootEnd(s, p);
+    if (end < 0) return -1;
+  } else if (_isDigit(c)) {
+    final m = RegExp(r'\d+([.,]\d+)?').matchAsPrefix(s, p)!;
+    end = m.end;
+  } else if (c == 'π') {
+    end = p + 1;
+  } else if (_isLetter(c)) {
+    end = p + _letterRun(s, p);
+  } else {
+    return -1;
+  }
+  // Pangkat ikut operannya: x², x^2, x^(n + 1).
+  while (end < s.length && _isSuperscript(s[end])) {
+    end++;
+  }
+  if (end < s.length && s[end] == '^') {
+    final power = _operandEnd(s, end + 1);
+    if (power > 0) end = power;
+  }
+  return end;
+}
+
+/// Ujung akar di [p] beserta isinya, atau -1 kalau tidak ada isinya.
+int _rootEnd(String s, int p) => _operandEnd(s, p + 1);
+
+/// Hitungan berlanjut setelah posisi [end]: ada operator hitung (bukan sama
+/// dengan atau perbandingan) atau operan yang menempel (perkalian).
+bool _continues(String s, int end) {
+  final k = _nearest(s, end, 1);
+  if (k < 0) return false;
+  final c = s[k];
+  if ('+×÷*·±∓'.contains(c)) return true;
+  if (c == '-' || c == '/') {
+    // `/` yang menempel membentuk pecahan; batasnya dibaca di pecahan.
+    if (c == '/' && k == end) return false;
+    return _isOperand(s, _nearest(s, k + 1, 1), 1);
+  }
+  if (k != end) return false;
+  return _isDigit(c) ||
+      c == 'π' ||
+      c == '(' ||
+      c == '√' ||
+      c == '∛' ||
+      c == _fractionMark ||
+      (_isLetter(c) && _wordLength(s, k) == 1);
+}
+
+/// Mengganti setiap akar di [s] dengan penanda berisi teks lisannya.
+String _markRoots(
+  String s,
+  String Function(String) spoken,
+  String Function(String text, String source) mark,
+) {
+  var i = 0;
+  while (i < s.length) {
+    final c = s[i];
+    if (c != '√' && c != '∛') {
+      i++;
+      continue;
+    }
+    final end = _rootEnd(s, i);
+    if (end < 0) {
+      i++;
+      continue;
+    }
+    final name = c == '√' ? 'akar' : 'akar pangkat tiga';
+    final operand = s.substring(i + 1, end);
+    final bracketed =
+        operand.startsWith('(') && _closingOf(s, i + 1) == end - 1;
+    final more = _continues(s, end);
+    final text = bracketed
+        ? '$name dari ${spoken(operand.substring(1, operand.length - 1))}, '
+              'akhir akar${more ? ',' : ''}'
+        : '$name ${spoken(operand)}${more ? ', akhir akar,' : ''}';
+    final replacement = mark(text, s.substring(i, end));
+    s = s.substring(0, i) + replacement + s.substring(end);
+    i += replacement.length;
+  }
+  return s;
+}
+
+/// Awal operan yang berakhir tepat sebelum [end] (lihat [_operandEnd]), atau
+/// -1.
+int _operandStart(String s, int end) {
+  var k = end - 1;
+  while (k >= 0 && _isSuperscript(s[k])) {
+    k--;
+  }
+  if (k < 0) return -1;
+  final c = s[k];
+  if (c == _fractionMark || c == _dateMark) {
+    final open = s.lastIndexOf(c, k - 1);
+    return open;
+  }
+  if (c == ')') {
+    var depth = 0;
+    for (var j = k; j >= 0; j--) {
+      if (s[j] == ')') depth++;
+      if (s[j] == '(' && --depth == 0) return j;
+    }
+    return -1;
+  }
+  if (_isDigit(c)) {
+    var j = k;
+    while (j > 0 && (_isDigit(s[j - 1]) || '.,'.contains(s[j - 1]))) {
+      j--;
+    }
+    while (j < k && !_isDigit(s[j])) {
+      j++;
+    }
+    return j;
+  }
+  if (c == 'π') return k;
+  if (_isLetter(c) && _wordLength(s, k) == 1) return k;
+  return -1;
+}
+
+/// Mengganti pecahan `a/b` tanpa spasi yang memuat akar, kurung, pangkat,
+/// atau variabel dengan penanda berisi teks lisannya. Pecahan dua bilangan
+/// bulat dibiarkan untuk aturan "satu per dua".
+String _markFractions(
+  String s,
+  String Function(String) spoken,
+  String Function(String text, String source) mark,
+) {
+  var i = 0;
+  while (i < s.length) {
+    if (s[i] != '/' || i == 0 || i + 1 >= s.length) {
+      i++;
+      continue;
+    }
+    final start = _operandStart(s, i);
+    final end = _operandEnd(s, i + 1);
+    if (start < 0 || end < 0 || s[i + 1] == '√' || s[i + 1] == '∛') {
+      // Akar di penyebut sudah menjadi penanda; yang tersisa bukan operan.
+      i++;
+      continue;
+    }
+    final top = s.substring(start, i);
+    final bottom = s.substring(i + 1, end);
+    if (top.contains(_dateMark) || bottom.contains(_dateMark)) {
+      i++;
+      continue;
+    }
+    bool isGroup(String t) =>
+        t.startsWith('(') &&
+        _closingOf(t, 0) == t.length - 1 &&
+        _bracketIsMath(t, 0, t.length - 1);
+    bool complex(String t) =>
+        isGroup(t) ||
+        t.contains(_fractionMark) ||
+        t.contains('^') ||
+        _isSuperscript(t[t.length - 1]);
+    bool word(String t) => _isLetter(t[0]) && _letterRun(t, 0) > 1;
+    // "dan/atau", "km/jam": kata, bukan pecahan.
+    if (word(top) || word(bottom)) {
+      i++;
+      continue;
+    }
+    final isComplex = complex(top) || complex(bottom);
+    final numbers = RegExp(r'^\d+$');
+    if (!isComplex && numbers.hasMatch(top) && numbers.hasMatch(bottom)) {
+      i++;
+      continue;
+    }
+    // Kurung lain di sekitar: "(a)/b" yang bukan matematika dibiarkan.
+    if ((top.startsWith('(') && !isGroup(top)) ||
+        (bottom.startsWith('(') && !isGroup(bottom))) {
+      i++;
+      continue;
+    }
+    String part(String t) {
+      final inner = isGroup(t) ? t.substring(1, t.length - 1) : t;
+      final text = spoken(inner);
+      return numbers.hasMatch(text) ? _numberText(text) : text;
+    }
+
+    final more = _continues(s, end);
+    final text = isComplex
+        ? 'pecahan, pembilang ${part(top)}, penyebut ${part(bottom)}, '
+              'akhir pecahan${more ? ',' : ''}'
+        : '${part(top)} per ${part(bottom)}';
+    final replacement = mark(text, s.substring(start, end));
+    s = s.substring(0, start) + replacement + s.substring(end);
+    i = start + replacement.length;
+  }
+  return s;
 }
 
 const List<String> _ones = [

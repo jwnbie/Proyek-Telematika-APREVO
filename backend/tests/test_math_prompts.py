@@ -64,6 +64,13 @@ def test_aturan_format_mencakup_semua_bentuk_matematika():
         "x²",
         "x^(n + 1)",
         "√(x + 1)",
+        "√(9 + 16)",
+        "√9 + 16",
+        "√(a/b + e)",
+        "√a/(b + e)",
+        "1/(x + 1)",
+        "SELALU diberi kurung",
+        "∛(x + 1)",
         "π",
         "≠",
         "≤",
@@ -79,6 +86,9 @@ def test_contoh_di_aturan_bisa_dihitung():
     assert evaluate("3 × 4") == 12
     assert evaluate("12 ÷ 3") == 4
     assert evaluate("2^10") == 1024
+    # Batas akar: tanpa kurung hanya satu operan.
+    assert evaluate("√9 + 16") == 19
+    assert evaluate("√(9 + 16)") == 5
 
 
 # ---- Setiap prompt memuat aturan

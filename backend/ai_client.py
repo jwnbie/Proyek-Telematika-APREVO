@@ -53,10 +53,17 @@ MATH_FORMAT_RULES = r"""Aturan rumus dan simbol matematika:
   Perkalian memakai ×, bukan huruf x atau *.
 - Bilangan negatif ditulis menempel tanpa spasi: -5, x = -2.
 - Pecahan ditulis a/b tanpa spasi: 1/2, 3/4. Pembilang atau penyebut yang
-  berupa bentuk lebih dari satu suku diberi kurung: (a + b)/2, 1/(x + 1).
+  berupa bentuk lebih dari satu suku SELALU diberi kurung: (a + b)/2,
+  1/(x + 1), (a + b)/(c - d). Jangan menulis 1/x + 1 kalau maksudnya
+  1/(x + 1).
 - Pangkat memakai ² dan ³, atau ^ untuk pangkat lain: x², 5³, 2^10, x^(n + 1).
-- Akar memakai √ dan kurung kalau isinya lebih dari satu suku: √9, √(x + 1).
-  Akar pangkat tiga memakai ∛.
+- Akar memakai √. Tanpa kurung, akar hanya mencakup satu angka atau variabel
+  tepat setelahnya: √9, √x, √9 + 16 (akar 9 lalu ditambah 16). Isi akar yang
+  lebih dari satu suku SELALU diberi kurung: √(9 + 16), √(x + 1),
+  √(a² + b²), √(a/b + e). Akar dari pecahan juga diberi kurung: √(a/b).
+  Akar di pembilang ditulis √a/b; kalau penyebutnya lebih dari satu suku,
+  beri kurung: √a/(b + e). Akar pangkat tiga memakai ∛ dengan aturan yang
+  sama: ∛8, ∛(x + 1).
 - Simbol lain: π, %, ±, °, ≠, <, >, ≤, ≥. Kurung ( ), [ ], dan { } dipertahankan
   persis seperti sumbernya.
 """
