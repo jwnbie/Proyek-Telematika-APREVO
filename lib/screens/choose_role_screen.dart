@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_store.dart';
+import '../services/a11y_focus.dart';
 import '../models/models.dart';
 import '../services/announce.dart';
 import '../services/api_client.dart';
@@ -69,11 +70,14 @@ class _ChooseRoleScreenState extends State<ChooseRoleScreen> {
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
           children: [
             Semantics(
+              container: true,
               header: true,
               // Layar ini tanpa AppBar: judul ini yang dibacakan TalkBack
               // saat layar terbuka.
               namesRoute: true,
-              child: Text('Pilih peran', style: AppType.headlineMedium),
+              child: ArrivalFocus(
+                child: Text('Pilih peran', style: AppType.headlineMedium),
+              ),
             ),
             const SizedBox(height: 12),
             Text(

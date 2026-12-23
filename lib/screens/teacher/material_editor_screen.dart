@@ -317,6 +317,7 @@ class _MaterialEditorScreenState extends State<MaterialEditorScreen> {
               ),
               const SizedBox(height: 12),
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   m.title,

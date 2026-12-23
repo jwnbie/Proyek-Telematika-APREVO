@@ -120,6 +120,7 @@ class _BankScreenState extends State<BankScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Semantics(
+                      container: true,
                       header: true,
                       child: const Text(
                         'Bank materi',

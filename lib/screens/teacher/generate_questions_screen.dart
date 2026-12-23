@@ -162,6 +162,7 @@ class _GenerateQuestionsScreenState extends State<GenerateQuestionsScreen> {
   List<Widget> _picker(List<LessonMaterial> materials) {
     return [
       Semantics(
+        container: true,
         header: true,
         child: Text('Pilih materi', style: AppType.headlineMedium),
       ),
@@ -197,6 +198,7 @@ class _GenerateQuestionsScreenState extends State<GenerateQuestionsScreen> {
     final label = _kind.label;
     return [
       Semantics(
+        container: true,
         header: true,
         child: Text(
           material.title,

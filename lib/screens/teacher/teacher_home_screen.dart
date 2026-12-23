@@ -81,6 +81,7 @@ class TeacherHomeScreen extends StatelessWidget {
                         style: TextStyle(color: AppColors.white, fontSize: 15),
                       ),
                       Semantics(
+                        container: true,
                         header: true,
                         child: Text(
                           teacher,
@@ -328,6 +329,7 @@ class _SubjectCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(
               s.name,

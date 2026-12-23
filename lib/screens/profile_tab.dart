@@ -43,6 +43,7 @@ class _ProfileTabState extends State<ProfileTab> {
             const Center(child: Mascot(size: 140, mood: MascotMood.wave)),
             const SizedBox(height: 8),
             Semantics(
+              container: true,
               header: true,
               child: Text(
                 name,

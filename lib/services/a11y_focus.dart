@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/semantics.dart';
@@ -63,4 +64,81 @@ class ScreenReaderFocusWatch {
     _wrapped = handler;
     dispatcher.onSemanticsActionEvent = handler;
   }
+}
+
+/// Judul layar yang menerima fokus TalkBack saat layar itu tiba tanpa
+/// ketukan siswa, misalnya setelah halaman web dimuat ulang sesudah login
+/// Google. Dipasang di judul `aprevoAppBar`, judul form masuk, dan judul
+/// Pilih peran.
+///
+/// [request] dipanggil sebelum pindah layar. Judul pertama yang dibangun di
+/// rute yang sedang tampil (bukan tab tersembunyi) memakai permintaan itu
+/// sekali: setelah [delay], supaya pengumuman sebelumnya selesai dibacakan,
+/// fokus TalkBack pindah ke judul itu. Kalau selama jeda siswa sendiri
+/// memindahkan fokus, perpindahan dibatalkan.
+class ArrivalFocus extends StatefulWidget {
+  const ArrivalFocus({super.key, required this.child});
+
+  final Widget child;
+
+  static Duration? _pending;
+
+  /// Judul layar berikutnya menerima fokus setelah [delay].
+  static void request({Duration delay = Duration.zero}) => _pending = delay;
+
+  /// Masih ada permintaan yang belum dipakai.
+  static bool get pending => _pending != null;
+
+  /// Membatalkan permintaan yang belum dipakai (dipakai tes).
+  static void clear() => _pending = null;
+
+  @override
+  State<ArrivalFocus> createState() => _ArrivalFocusState();
+}
+
+class _ArrivalFocusState extends State<ArrivalFocus> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ArrivalFocus._pending == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _claim());
+  }
+
+  void _claim() {
+    final delay = ArrivalFocus._pending;
+    if (delay == null || !mounted) return;
+    // Tab tersembunyi di IndexedStack atau rute di bawah layar lain tidak
+    // mengambil permintaan.
+    if (!TickerMode.valuesOf(context).enabled) return;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return;
+    ArrivalFocus._pending = null;
+    ScreenReaderFocusWatch.addListener(_cancel);
+    _timer = Timer(delay, () {
+      _cancel();
+      if (!mounted) return;
+      context.findRenderObject()?.sendSemanticsEvent(
+        const FocusSemanticEvent(),
+      );
+    });
+  }
+
+  void _cancel() {
+    _timer?.cancel();
+    _timer = null;
+    ScreenReaderFocusWatch.removeListener(_cancel);
+  }
+
+  @override
+  void dispose() {
+    _cancel();
+    super.dispose();
+  }
+
+  // Tanpa node sendiri: peristiwa fokus dikirim ke node judul yang memuat
+  // widget ini (judul AppBar, atau judul dengan `container: true`).
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -53,6 +53,7 @@ class _ClassmatesScreenState extends State<ClassmatesScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   Semantics(
+                    container: true,
                     header: true,
                     child: Text(
                       widget.subject.name,

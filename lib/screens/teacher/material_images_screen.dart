@@ -260,6 +260,7 @@ class _MaterialImagesScreenState extends State<MaterialImagesScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 Semantics(
+                  container: true,
                   header: true,
                   child: Text(
                     widget.materialTitle,
@@ -443,6 +444,7 @@ class _ImageCardState extends State<_ImageCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(_title, style: AppType.titleMedium),
           ),
@@ -555,6 +557,7 @@ class PendingImagesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(
               'Belum dideskripsikan (${pending.length})',

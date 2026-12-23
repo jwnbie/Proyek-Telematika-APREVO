@@ -44,6 +44,7 @@ class OfficialBooksCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(title ?? 'Buku teks resmi', style: AppType.titleMedium),
           ),

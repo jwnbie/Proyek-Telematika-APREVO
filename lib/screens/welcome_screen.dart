@@ -38,6 +38,7 @@ class WelcomeScreen extends StatelessWidget {
                       const AprevoLogo(size: 64),
                       const SizedBox(width: 12),
                       Semantics(
+                        container: true,
                         header: true,
                         // Layar ini tanpa AppBar: judul ini yang dibacakan
                         // TalkBack saat layar terbuka.

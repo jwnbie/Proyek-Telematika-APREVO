@@ -117,6 +117,7 @@ class _JourneyBody extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Semantics(
+                container: true,
                 header: true,
                 child: Text(
                   _m.title,

@@ -146,6 +146,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                           ),
                           const SizedBox(height: 12),
                           Semantics(
+                            container: true,
                             header: true,
                             child: Text(
                               subject.name,
@@ -488,6 +489,7 @@ class _MaterialCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Semantics(
+            container: true,
             header: true,
             child: Text(
               m.title,
@@ -539,6 +541,7 @@ class _MaterialCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Semantics(
+            container: true,
             header: true,
             child: Text(
               m.title,

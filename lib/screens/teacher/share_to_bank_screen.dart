@@ -129,6 +129,7 @@ class _ShareToBankScreenState extends State<ShareToBankScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Semantics(
+                    container: true,
                     header: true,
                     child: Text(
                       _editing

@@ -44,6 +44,7 @@ class MaterialTablesScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 Semantics(
+                  container: true,
                   header: true,
                   child: Text(materialTitle, style: AppType.headlineMedium),
                 ),
@@ -157,6 +158,7 @@ class _TableCardState extends State<_TableCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(
               'Tabel di halaman $page, ${_columns.length} kolom, '

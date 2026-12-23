@@ -301,6 +301,7 @@ class _NewMaterialScreenState extends State<NewMaterialScreen> {
                   ),
                   const SizedBox(height: 12),
                   Semantics(
+                    container: true,
                     header: true,
                     child: const Text(
                       'Unggah materi',

@@ -89,6 +89,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   Semantics(
+                    container: true,
                     header: true,
                     child: Text(
                       'Presensi ${subject.name}',

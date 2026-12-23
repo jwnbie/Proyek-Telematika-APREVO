@@ -139,6 +139,7 @@ class _InsightScreenState extends State<InsightScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         Semantics(
+          container: true,
           header: true,
           child: Text(
             'Insight $_target',

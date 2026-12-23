@@ -80,6 +80,24 @@ void main() {
     );
   });
 
+  test('benar "cling" tinggi, salah rendah: mudah dibedakan', () {
+    // Perkiraan nada dari jumlah lintasan nol per detik.
+    double pitch(String name) {
+      final (samples, rate) = _readWav('assets/sounds/$name.wav');
+      var crossings = 0;
+      for (var i = 1; i < samples.length; i++) {
+        if ((samples[i - 1] < 0) != (samples[i] < 0)) crossings++;
+      }
+      return crossings / 2 / (samples.length / rate);
+    }
+
+    final correct = pitch('correct');
+    final wrong = pitch('wrong');
+    expect(correct, greaterThan(1300), reason: 'cling tinggi: $correct Hz');
+    expect(wrong, lessThan(900), reason: 'nada rendah: $wrong Hz');
+    expect(correct / wrong, greaterThan(2), reason: '$correct vs $wrong');
+  });
+
   test('efek bunyi tidak mengambil fokus audio dari TalkBack', () {
     final code = File('lib/services/sound_effects.dart').readAsStringSync();
     expect(code, contains('audioFocus: AndroidAudioFocus.none'));

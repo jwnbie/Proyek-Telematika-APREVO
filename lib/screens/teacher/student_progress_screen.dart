@@ -58,6 +58,7 @@ class _StudentProgressScreenState extends State<StudentProgressScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 Semantics(
+                  container: true,
                   header: true,
                   child: Text(
                     'Progres ${data.name}',

@@ -9,6 +9,7 @@ import '../../services/pronunciation.dart';
 import '../../services/api_client.dart';
 import '../../services/a11y_focus.dart';
 import '../../services/announce.dart';
+import '../../services/settings.dart';
 import '../../services/sound_effects.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -221,6 +222,9 @@ class _QuizRunnerState extends State<_QuizRunner> {
   void initState() {
     super.initState();
     _prepare();
+    // Pemutar bunyi memeriksa, benar, dan salah disiapkan sejak layar kuis
+    // dibuka, supaya bunyi pertama tidak terlambat.
+    soundEffects.prepareQuiz();
     // Tunggu layar tampil dulu supaya pengumuman tidak tertimpa pembacaan
     // judul halaman oleh TalkBack. Fokus awal di judul ringkasan.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -233,6 +237,7 @@ class _QuizRunnerState extends State<_QuizRunner> {
   @override
   void dispose() {
     _checkingTimer?.cancel();
+    if (_checking) soundEffects.stopChecking();
     _cancelAutoFocus();
     _answer.dispose();
     _nextFocus.dispose();
@@ -317,6 +322,7 @@ class _QuizRunnerState extends State<_QuizRunner> {
   }
 
   void _stopChecking() {
+    if (_checking) soundEffects.stopChecking();
     _checking = false;
     _checkingTimer?.cancel();
     _checkingTimer = null;
@@ -337,16 +343,21 @@ class _QuizRunnerState extends State<_QuizRunner> {
         _studentAnswer(),
       );
       if (!mounted) return;
-      _stopChecking();
+      // Bunyi memeriksa berhenti, bunyi hasil diputar (kalau tidak dimatikan
+      // di Profil), lalu setelah jeda pendek kartu hasil muncul dan TalkBack
+      // membacakannya lewat liveRegion. Setelah itu fokus pindah ke tombol
+      // Soal berikutnya.
+      _checkingTimer?.cancel();
+      _checkingTimer = null;
+      _checking = false;
+      unawaited(soundEffects.playAnswer(correct: correct));
+      if (Settings.soundEffects) await Future<void>.delayed(kResultSoundLead);
+      if (!mounted) return;
       setState(() {
         _busy = false;
         _answered = true;
         _correct = correct;
       });
-      // Bunyi pendek (kalau tidak dimatikan di Profil), lalu TalkBack
-      // membacakan kartu hasil lewat liveRegion. Setelah itu fokus pindah ke
-      // tombol Soal berikutnya.
-      soundEffects.playAnswer(correct: correct);
       _focusNextAfterFeedback();
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -623,6 +634,7 @@ class _QuizRunnerState extends State<_QuizRunner> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
+          container: true,
           header: true,
           child: Text(
             'Soal ${_index + 1} dari $_total',

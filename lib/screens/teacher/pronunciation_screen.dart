@@ -169,6 +169,7 @@ class _PronunciationScreenState extends State<PronunciationScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         Semantics(
+          container: true,
           header: true,
           child: Text('Pelafalan singkatan', style: AppType.headlineMedium),
         ),

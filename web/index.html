@@ -35,8 +35,54 @@
 
   <title>APREVO</title>
   <link rel="manifest" href="manifest.json?v=5">
+
+  <!--
+    Pohon aksesibilitas Flutter (flt-semantics-host) memakai heading 10px
+    tebal dan teks 16px biasa dengan font bawaan browser. TalkBack 16.2+
+    diduga mengumumkan perubahan format teks itu ("pixel", ukuran, tebal) saat
+    berpindah node. Semua node disamakan formatnya supaya tidak ada yang
+    diumumkan. Teks tetap transparan dan tiap node tetap diukur ulang lalu
+    diskalakan engine ke kotak elemennya, jadi posisi sentuh tidak bergeser.
+    Input dan textarea dikecualikan: engine memberi gaya huruf inline yang
+    sama dengan teks di layar supaya posisi kursor dan seleksi tetap pas.
+  -->
+  <style>
+    flt-semantics-host,
+    flt-semantics-host *:not(input):not(textarea) {
+      font-family: sans-serif !important;
+      font-size: 16px !important;
+      font-weight: 400 !important;
+      font-style: normal !important;
+      text-decoration: none !important;
+    }
+    #aprevo-loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 24px;
+      background: #2A1580;
+      color: #FFFFFF;
+      font-family: sans-serif;
+      font-size: 20px;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
+  <!--
+    Selama Flutter dimuat, halaman ini kosong bagi TalkBack. Teks status ini
+    dibacakan, lalu dihapus saat frame pertama Flutter tampil.
+  -->
+  <p id="aprevo-loading" role="status" aria-live="polite">APREVO sedang dimuat, mohon tunggu</p>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loading = document.getElementById('aprevo-loading');
+      if (loading) loading.remove();
+    }, { once: true });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

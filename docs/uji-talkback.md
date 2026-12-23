@@ -538,10 +538,14 @@ Siapkan teks dari Word atau situs dengan beberapa judul bagian tanpa tanda `#`.
 
 | No | Langkah | Yang seharusnya terdengar / terjadi | Hasil | Catatan |
 |---|---|---|---|---|
-| 31.1 | Jawab benar | Dua nada naik pendek, lalu TalkBack membaca kartu benar. Suara TalkBack tidak terpotong | | |
+| 31.1 | Jawab benar | "Cling" tinggi pendek, jeda sebentar, lalu TalkBack membaca kartu benar. Suara TalkBack tidak terpotong | | |
 | 31.2 | Jawab salah | Dua nada turun pendek, sama jelasnya dengan bunyi benar (volume media sama), lalu kartu salah dibacakan. Suara TalkBack tidak terpotong | | |
 | 31.2a | Bandingkan bunyi benar dan salah di speaker HP tanpa earphone | Keduanya terdengar sama keras, tidak ada yang nyaris hilang | | |
 | 31.2b | Tekan Periksa Jawaban | Ketukan pelan dua nada, lebih pelan dari bunyi benar/salah. "Sedang memeriksa jawaban" tetap dibacakan utuh | | |
+| 31.2c | Tanpa melihat layar, jawab beberapa soal benar dan salah bergantian | Dari bunyinya saja langsung tahu benar ("cling" tinggi) atau salah (nada rendah turun) | | |
+| 31.2d | Jawab soal saat server lambat (ketukan memeriksa berulang), lalu hasil datang | Ketukan memeriksa berhenti, bunyi hasil terdengar utuh (tidak terpotong ketukan), baru kartu hasil dibacakan | | |
+| 31.2e | Ulangi 31.1, 31.2, dan 31.4 di versi web (Chrome Android + TalkBack) | Bunyi benar dan salah terdengar juga di web, saklar Profil tetap berlaku | | |
+| 31.2f | Web: soal pertama setelah membuka kuis | Bunyi memeriksa dan bunyi hasil soal pertama tidak terlambat atau hilang | | |
 | 31.3 | Profil siswa dan Profil guru | Ada saklar "Efek bunyi", aktif. Keterangannya menyebut bunyi menjawab soal (siswa) dan membalik halaman panduan | | |
 | 31.4 | Matikan saklar, jawab soal | Tidak ada bunyi (termasuk ketukan memeriksa), pengumuman memeriksa dan kartu tetap dibacakan | | |
 | 31.5 | Masuk pertama kali di HP ini | Tur Odi diputar (bagian 5), tidak ada dialog tawaran panduan | | |
@@ -766,6 +770,27 @@ sampai 38.8 dengan NVDA di versi web.
 | 40.6 | Kelas tanpa nilai kuis, tekan Buat insight | Pesan "Belum ada pre-test atau post-test yang dikumpulkan ..." dibacakan | | |
 | 40.7 | Buka progres satu siswa, tekan "Insight AI <nama>" | Insight khusus siswa itu, tanpa bagian siswa yang perlu perhatian | | |
 | 40.8 | Tekan "Buat ulang insight" | Insight lama tetap tampil sampai yang baru selesai, lalu diganti | | |
+
+## 41. Versi web di HP (Chrome Android + TalkBack)
+
+Buka `https://jwnbie.github.io/Proyek-Telematika-APREVO/` di Chrome Android
+dengan TalkBack menyala. Hapus cache situs dulu (Setelan situs > Hapus data)
+supaya versi baru yang dimuat. Catat versi TalkBack (16.2 atau lebih baru).
+
+| No | Langkah | Yang seharusnya terdengar / terjadi | Hasil | Catatan |
+|---|---|---|---|---|
+| 41.1 | Buka alamat web, tunggu sambil mendengarkan | "APREVO sedang dimuat, mohon tunggu" dibacakan selagi memuat. Setelah layar pembuka tampil, teks itu hilang dan tidak bisa difokus lagi | | |
+| 41.2 | Geser kanan pelan-pelan di layar sambutan, Masuk, dan Daftar | Tidak ada kata "pixel", ukuran huruf, "tebal", "font", atau perubahan format yang diumumkan di antara node, termasuk saat pindah dari judul ke teks biasa | | |
+| 41.3 | Di layar Masuk dan Daftar, ketuk dua kali kolom Email, ketik, lalu geser ke kolom Password dan ketik | Keyboard muncul, teks masuk ke kolom yang benar. Kursor tidak loncat. Kotak fokus TalkBack pas dengan kolom | | |
+| 41.4 | Geser ke semua tombol dan gambar di beranda guru dan semua tab siswa | Tidak ada "tombol" atau "gambar" tanpa nama. Logo dan Odi tidak terbaca | | |
+| 41.5 | Beranda guru: geser dari atas, lalu pakai navigasi Judul | "1 kelas", "Selamat datang kembali", nama guru, dan penjelasan kode akses terbaca terpisah. Yang disebut "judul" hanya nama guru, tidak digabung kalimat lain | | |
+| 41.6 | Kotak fokus TalkBack (garis hijau) di beberapa layar | Kotak pas menutupi elemennya, tidak bergeser atau mengecil | | |
+| 41.7 | Layar Masuk: geser ke "Masuk dengan Google" | "Masuk dengan Google, tombol". Satu kali geser, tidak terpecah jadi ikon dan teks. Ketuk dua kali membuka halaman Google | | |
+| 41.8 | Selesaikan login Google dengan akun yang sudah punya peran | Halaman dimuat ulang, "APREVO sedang dimuat" lalu "Berhasil masuk dengan Google" dibacakan sekali, lalu fokus pindah ke judul beranda ("Kelas Saya" atau "Belajar") | | |
+| 41.9 | Login Google dengan akun Google yang belum pernah dipakai | "Berhasil masuk dengan Google", lalu fokus ke judul "Pilih peran" | | |
+| 41.10 | Di halaman Google tekan Batal, atau tekan tombol kembali browser | Kembali ke layar Masuk. "Login Google dibatalkan" dibacakan sekali, fokus ke judul "Masuk ke APREVO". Kembali dari layar Masuk menuju layar sambutan | | |
+| 41.11 | Muat ulang halaman setelah 41.8 atau 41.10 | Tidak ada pengumuman login lagi | | |
+| 41.12 | Android (APK): ulangi login Google | Alurnya sama seperti sebelumnya (bagian login Google), tidak ada perubahan | | |
 
 ## Tanpa TalkBack
 

@@ -130,6 +130,7 @@ class _BankEntryScreenState extends State<BankEntryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Semantics(
+                        container: true,
                         header: true,
                         child: Text(
                           entry.title,

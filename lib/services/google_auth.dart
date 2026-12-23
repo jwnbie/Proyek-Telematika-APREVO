@@ -28,6 +28,11 @@ class GoogleAuth {
 
   GoTrueClient get _auth => Supabase.instance.client.auth;
 
+  /// Di web, login Google memuat ulang seluruh halaman: aplikasi mulai lagi
+  /// dari awal saat kembali, jadi hasilnya ditangani [GoogleReturn]. Di
+  /// Android aplikasi tetap hidup dan hasilnya datang lewat [signedIn].
+  bool get reloadsPage => kIsWeb;
+
   /// Membuka halaman login Google. `false` kalau browser tidak bisa dibuka.
   Future<bool> open() => _auth.signInWithOAuth(
     OAuthProvider.google,
@@ -48,5 +53,60 @@ class GoogleAuth {
       UserAttributes(data: {'name': name, 'role': role}),
     );
     return response.user!;
+  }
+}
+
+/// Hasil login Google yang ditemukan saat halaman web dimuat ulang.
+enum GoogleReturn {
+  /// Tidak ada login Google yang sedang ditunggu.
+  none,
+
+  /// Kembali dengan sesi: berhasil masuk.
+  signedIn,
+
+  /// Pengguna menolak atau menutup halaman Google.
+  cancelled,
+
+  /// Google atau Supabase mengirim error lain.
+  failed,
+}
+
+/// Menentukan hasil login Google web dari [url] halaman saat dimuat,
+/// [pending] (penanda dari `Settings.takeGooglePending`), dan [hasSession].
+///
+/// Parameter `error`, `error_code`, atau `error_description` di query atau
+/// fragmen selalu dianggap hasil login, walau penandanya hilang. Tanpa error,
+/// hasil hanya dilaporkan kalau penandanya ada: dengan sesi berarti berhasil,
+/// tanpa sesi berarti dibatalkan (misalnya tombol kembali browser).
+GoogleReturn googleReturnFrom({
+  required Uri url,
+  required bool pending,
+  required bool hasSession,
+}) {
+  final fragment = _fragmentParameters(url.fragment);
+  String? param(String key) => url.queryParameters[key] ?? fragment[key];
+  final error = [
+    param('error'),
+    param('error_code'),
+    param('error_description'),
+  ].whereType<String>().join(' ');
+  if (error.isNotEmpty) {
+    return error.contains('access_denied')
+        ? GoogleReturn.cancelled
+        : GoogleReturn.failed;
+  }
+  if (!pending) return GoogleReturn.none;
+  return hasSession ? GoogleReturn.signedIn : GoogleReturn.cancelled;
+}
+
+/// Parameter di fragmen, termasuk rute hash seperti `#/?error=...`.
+Map<String, String> _fragmentParameters(String fragment) {
+  final query = fragment.contains('?')
+      ? fragment.substring(fragment.indexOf('?') + 1)
+      : fragment;
+  try {
+    return Uri.splitQueryString(query);
+  } on FormatException {
+    return const {};
   }
 }

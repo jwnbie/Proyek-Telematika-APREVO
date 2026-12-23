@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../data/app_store.dart';
 import '../models/models.dart';
+import '../services/a11y_focus.dart';
 import '../services/announce.dart';
+import '../services/google_auth.dart';
 import '../theme/app_theme.dart';
 import 'choose_role_screen.dart';
+import 'login_screen.dart';
 import 'student/student_shell.dart';
 import 'teacher/teacher_shell.dart';
 import 'welcome_screen.dart';
@@ -24,6 +27,41 @@ void goHome(BuildContext context, Account account) {
     context,
     MaterialPageRoute(builder: (_) => home),
     (route) => false,
+  );
+}
+
+/// Pesan untuk tiap hasil login Google web.
+const Map<GoogleReturn, String> kGoogleReturnMessages = {
+  GoogleReturn.signedIn: 'Berhasil masuk dengan Google',
+  GoogleReturn.cancelled: 'Login Google dibatalkan',
+  GoogleReturn.failed: 'Login Google gagal. Coba lagi.',
+};
+
+/// Setelah halaman web dimuat ulang sesudah login Google: umumkan hasilnya
+/// sekali, lalu buka beranda ([account] ada) atau kembali ke layar Masuk
+/// (dibatalkan atau gagal). Fokus TalkBack pindah ke judul layar tujuan
+/// setelah pengumuman selesai dibacakan.
+void finishGoogleReturn(
+  BuildContext context,
+  GoogleReturn result,
+  Account? account,
+) {
+  final outcome = result == GoogleReturn.signedIn && account == null
+      ? GoogleReturn.failed
+      : result;
+  final message = kGoogleReturnMessages[outcome]!;
+  announce(message);
+  ArrivalFocus.request(delay: screenReaderReadingTime(message));
+  if (outcome == GoogleReturn.signedIn) {
+    goHome(context, account!);
+    return;
+  }
+  final navigator = Navigator.of(context);
+  navigator.pushReplacement(
+    MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+  );
+  navigator.push(
+    MaterialPageRoute(builder: (_) => LoginScreen(googleNotice: message)),
   );
 }
 
@@ -51,15 +89,18 @@ class AuthHeader extends StatelessWidget {
       color: AppColors.white,
     );
     return Semantics(
+      container: true,
       header: true,
       label: '$title ke APREVO',
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: style),
-          Text('ke APREVO', style: style.copyWith(color: AppColors.accent)),
-        ],
+      child: ArrivalFocus(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: style),
+            Text('ke APREVO', style: style.copyWith(color: AppColors.accent)),
+          ],
+        ),
       ),
     );
   }

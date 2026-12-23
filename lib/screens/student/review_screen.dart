@@ -87,6 +87,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         Semantics(
+          container: true,
           header: true,
           child: Text(review.quizTitle, style: AppType.headlineMedium),
         ),

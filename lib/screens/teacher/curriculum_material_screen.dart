@@ -293,6 +293,7 @@ class _CurriculumMaterialScreenState extends State<CurriculumMaterialScreen> {
         ),
         const SizedBox(height: 12),
         Semantics(
+          container: true,
           header: true,
           child: const Text(
             'Buat materi dari kurikulum',
@@ -490,6 +491,7 @@ class _CpCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(
               'Capaian Pembelajaran ${cp.element}, Fase ${cp.fase}',

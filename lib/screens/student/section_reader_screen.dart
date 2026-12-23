@@ -257,6 +257,7 @@ class _SectionListState extends State<_SectionList> {
       padding: const EdgeInsets.all(20),
       children: [
         Semantics(
+          container: true,
           header: true,
           child: Text(widget.materialTitle, style: AppType.headlineMedium),
         ),

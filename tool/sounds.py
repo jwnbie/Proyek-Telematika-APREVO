@@ -2,7 +2,9 @@
 
     python tool/sounds.py
 
-* correct.wav: nada naik yang sudah ada, hanya diatur kerasnya.
+* correct.wav: "cling" tinggi, dua ketukan lonceng naik (E6 lalu B6) yang
+  meluruh cepat. Nada dasarnya di atas 1300 Hz, jauh di atas bunyi salah,
+  jadi benar dan salah mudah dibedakan walau speaker HP kecil.
 * wrong.wav: dua nada turun (G4 lalu Eb4) dengan harmonik. Versi lama nada
   murni sekitar 240 Hz, yang hampir tidak terdengar di speaker HP (speaker HP
   lemah di bawah sekitar 400 Hz). Harmoniknya membuat bunyi tetap terdengar
@@ -30,14 +32,6 @@ TARGET = 10 ** (-14 / 20)  # kenyaringan berbobot
 SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
 
 
-def read(path: Path) -> list[float]:
-    with wave.open(str(path)) as audio:
-        assert audio.getnchannels() == 1 and audio.getsampwidth() == 2
-        assert audio.getframerate() == RATE
-        data = audio.readframes(audio.getnframes())
-    return [value / 32768 for value in struct.unpack(f"<{len(data) // 2}h", data)]
-
-
 def write(path: Path, samples: list[float]) -> None:
     clipped = [max(-1.0, min(1.0, value)) for value in samples]
     with wave.open(str(path), "wb") as audio:
@@ -47,6 +41,28 @@ def write(path: Path, samples: list[float]) -> None:
         audio.writeframes(
             struct.pack(f"<{len(clipped)}h", *(round(v * 32767) for v in clipped))
         )
+
+
+def correct_tone() -> list[float]:
+    """E6 (1319 Hz) 0,09 detik lalu B6 (1976 Hz) 0,22 detik, seperti lonceng."""
+    samples: list[float] = []
+    for frequency, seconds in ((1318.5, 0.09), (1975.5, 0.22)):
+        count = int(RATE * seconds)
+        for i in range(count):
+            t = i / RATE
+            # Serangan 3 ms lalu meluruh eksponensial, akhir 20 ms halus.
+            envelope = (
+                min(1.0, t / 0.003)
+                * math.exp(-t / 0.07)
+                * min(1.0, (count - i) / (RATE * 0.02))
+            )
+            # Parsial tak harmonis kecil memberi kesan logam ("cling").
+            value = sum(
+                weight * math.sin(2 * math.pi * frequency * ratio * t)
+                for ratio, weight in ((1.0, 1.0), (2.0, 0.25), (2.76, 0.15))
+            )
+            samples.append(envelope * value)
+    return samples
 
 
 def wrong_tone() -> list[float]:
@@ -94,7 +110,7 @@ def weighted_rms(samples: list[float]) -> float:
 
 
 def main() -> None:
-    sounds = {"correct": read(SOUNDS / "correct.wav"), "wrong": wrong_tone()}
+    sounds = {"correct": correct_tone(), "wrong": wrong_tone()}
     # Gain supaya kenyaringan sama; turunkan bersama kalau ada puncak yang
     # akan melewati -1 dBFS.
     target = min(

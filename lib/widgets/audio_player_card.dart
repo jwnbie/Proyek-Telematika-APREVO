@@ -224,6 +224,7 @@ class _AudioPlayerCardState extends State<AudioPlayerCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text('$_nounTitle materi', style: AppType.titleMedium),
           ),

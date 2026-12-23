@@ -169,6 +169,7 @@ class _PasteMaterialScreenState extends State<PasteMaterialScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Semantics(
+              container: true,
               header: true,
               child: Text(
                 'Materi baru di ${widget.subject.name}',
@@ -314,6 +315,7 @@ class PastedPageContent extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: line.startsWith('## ')
                 ? Semantics(
+                    container: true,
                     header: true,
                     child: Text(line.substring(3), style: AppType.titleMedium),
                   )

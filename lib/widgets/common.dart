@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/models.dart';
+import '../services/a11y_focus.dart';
 import '../theme/app_theme.dart';
 import 'playful.dart';
 import '../services/pronunciation.dart';
@@ -17,11 +18,13 @@ AppBar aprevoAppBar(
 }) {
   return AppBar(
     actions: actions,
-    title: Text(
-      title,
-      // Judul layar sering memuat nama kelas atau judul materi.
-      semanticsLabel: readAloudLabel(title),
-      style: AppType.titleLarge.copyWith(color: AppColors.white),
+    title: ArrivalFocus(
+      child: Text(
+        title,
+        // Judul layar sering memuat nama kelas atau judul materi.
+        semanticsLabel: readAloudLabel(title),
+        style: AppType.titleLarge.copyWith(color: AppColors.white),
+      ),
     ),
     // Sewarna dengan bagian atas latar, jadi menyatu dengan halaman.
     backgroundColor: AppColors.bgTop,
@@ -432,6 +435,7 @@ class SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 12),
       child: Semantics(
+        container: true,
         header: true,
         child: Text(text, style: AppType.titleLarge),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config/brand.dart';
 import '../data/app_store.dart';
+import '../services/google_auth.dart';
 import '../theme/app_theme.dart';
 import '../widgets/playful.dart';
 import 'auth_flow.dart';
@@ -10,7 +11,12 @@ import 'welcome_screen.dart';
 /// Layar pembuka: latar ungu bergradasi, logo pita, tagline, lalu pindah sendiri
 /// ke layar sambutan. Bisa diketuk untuk langsung lanjut.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.googleReturn = GoogleReturn.none});
+
+  /// Hasil login Google kalau halaman web baru dimuat ulang sesudahnya.
+  /// Selain [GoogleReturn.none], layar ini langsung lanjut setelah frame
+  /// pertama dan mengumumkan hasilnya.
+  final GoogleReturn googleReturn;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -30,6 +36,10 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) _goNext();
     });
+    if (widget.googleReturn != GoogleReturn.none) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _goNext());
+      return;
+    }
     _controller.forward();
   }
 
@@ -44,6 +54,10 @@ class _SplashScreenState extends State<SplashScreen>
     _left = true;
     // Kalau masih masuk dari sebelumnya, langsung ke beranda.
     final user = store.restoreSession();
+    if (widget.googleReturn != GoogleReturn.none) {
+      finishGoogleReturn(context, widget.googleReturn, user);
+      return;
+    }
     if (user != null) {
       goHome(context, user);
       return;
@@ -70,6 +84,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const BounceIn(child: AprevoLogo(size: 130)),
                   const SizedBox(height: 16),
                   Semantics(
+                    container: true,
                     header: true,
                     child: const Text(
                       'APREVO',

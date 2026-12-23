@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:aprevo/services/sound_effects.dart';
 import 'package:aprevo/models/models.dart';
 import 'package:aprevo/screens/student/play_game_screen.dart';
 import 'package:aprevo/screens/student/review_screen.dart';
@@ -250,6 +251,50 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('bunyi hasil: memeriksa dihentikan, bunyi hasil, jeda 350 ms, '
+      'baru kartu hasil dibacakan', (tester) async {
+    tallScreen(tester);
+    _quizServer();
+    fakeSound.events.clear();
+    final handle = tester.ensureSemantics();
+    await _openQuiz(tester);
+    // Pemutar disiapkan sejak layar kuis dibuka.
+    expect(fakeSound.events, [
+      'prepare:$kCheckingSound',
+      'prepare:$kCorrectSound',
+      'prepare:$kWrongSound',
+    ]);
+    fakeSound.events.clear();
+
+    await tapAndPump(tester, find.bySemanticsLabel('Pilihan B, Daun'));
+    await tapAndPump(tester, find.text('Periksa Jawaban'));
+    await tester.pump();
+    expect(fakeSound.events, [
+      'play:$kCheckingSound',
+      'stop:$kCheckingSound',
+      'play:$kCorrectSound',
+    ]);
+    // Bunyi hasil terdengar dulu; kartu hasil belum ada.
+    await tester.pump(kResultSoundLead - const Duration(milliseconds: 50));
+    expect(find.text('Benar! Hebat!'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 50));
+    expectLive(tester, 'Benar! Hebat! Jawabanmu: Pilihan B, Daun. ');
+    handle.dispose();
+  });
+
+  testWidgets('server gagal: bunyi memeriksa dihentikan', (tester) async {
+    tallScreen(tester);
+    _quizServer().routes['PUT /student/attempts/a1/answers/q1'] = (_) =>
+        jsonResponse({'detail': 'Server sibuk'}, 500);
+    await _openQuiz(tester);
+    fakeSound.events.clear();
+
+    await tapAndPump(tester, find.bySemanticsLabel('Pilihan B, Daun'));
+    await tapAndPump(tester, find.text('Periksa Jawaban'));
+    await tester.pumpAndSettle();
+    expect(fakeSound.events, ['play:$kCheckingSound', 'stop:$kCheckingSound']);
+  });
+
   testWidgets('bunyi dimatikan di Profil: tidak berbunyi', (tester) async {
     tallScreen(tester);
     _quizServer();
@@ -260,8 +305,10 @@ void main() {
 
     await tapAndPump(tester, find.bySemanticsLabel('Pilihan B, Daun'));
     await tapAndPump(tester, find.text('Periksa Jawaban'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
     expect(fakeSound.played, isEmpty);
+    // Tanpa bunyi tidak perlu jeda: hasil langsung tampil.
     expect(find.text('Benar! Hebat!'), findsOneWidget);
   });
 
@@ -360,6 +407,8 @@ void main() {
     await tapAndPump(tester, find.bySemanticsLabel('Pilihan B, Daun'));
     await tapAndPump(tester, find.text('Periksa Jawaban'));
     await tester.pump();
+    // Bunyi hasil diberi jeda dulu sebelum kartu hasil dibacakan.
+    await tester.pump(kResultSoundLead);
     expectLive(tester, 'Benar! Hebat! Jawabanmu: Pilihan B, Daun. ');
     // Fokus belum dipindah supaya kartu hasil selesai dibacakan dulu.
     expect(reader.focused, isEmpty);

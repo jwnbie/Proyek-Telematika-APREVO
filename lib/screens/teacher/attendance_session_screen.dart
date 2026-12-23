@@ -143,6 +143,7 @@ class _AttendanceSessionScreenState extends State<AttendanceSessionScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   Semantics(
+                    container: true,
                     header: true,
                     child: Text(
                       session.title,

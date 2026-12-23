@@ -69,6 +69,7 @@ class StudentSubjectScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Semantics(
+                        container: true,
                         header: true,
                         child: Text(
                           subject.name,

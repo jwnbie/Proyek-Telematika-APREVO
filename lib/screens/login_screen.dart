@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../data/app_store.dart';
 import '../services/announce.dart';
+import '../services/settings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/playful.dart';
@@ -17,9 +18,16 @@ import 'server_settings_screen.dart';
 /// tetap diterima.
 const Duration kGoogleReturnGrace = Duration(seconds: 5);
 
+/// Label tombol login Google.
+const String kGoogleButtonLabel = 'Masuk dengan Google';
+
 /// Layar masuk. Satu form untuk guru dan siswa; perannya diambil dari akun.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.googleNotice});
+
+  /// Hasil login Google web yang dibatalkan atau gagal, ditampilkan di bawah
+  /// tombol Google. Sudah diumumkan oleh [finishGoogleReturn].
+  final String? googleNotice;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -46,6 +54,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _googleStatus = widget.googleNotice;
     WidgetsBinding.instance.addObserver(this);
     if (store.online) {
       _googleResult = store.googleSignedIn.listen(
@@ -91,12 +100,16 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
       _error = null;
     });
     announce('Membuka halaman login Google');
+    final reloads = store.googleAuth.reloadsPage;
+    // Di web halaman dimuat ulang: penanda ini yang tersisa setelah kembali.
+    if (reloads) await Settings.markGooglePending(DateTime.now());
     var opened = false;
     try {
       opened = await store.googleAuth.open();
     } catch (_) {
       opened = false;
     }
+    if (!opened && reloads) Settings.clearGooglePending();
     if (!mounted) return;
     setState(() => _openingGoogle = false);
     if (!opened) {
@@ -234,18 +247,30 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
                     child: Text('atau', style: AppType.bodySmall),
                   ),
                   const SizedBox(height: 16),
-                  Bouncy(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.ink,
-                        side: const BorderSide(
-                          color: AppColors.border,
-                          width: 1.5,
+                  // Satu node tombol berlabel untuk TalkBack (juga di web):
+                  // ikon, teks, dan efek tekan Bouncy tidak membuat node
+                  // sendiri, jadi ketuk dua kali selalu mengenai tombolnya.
+                  Semantics(
+                    container: true,
+                    button: true,
+                    enabled: true,
+                    focusable: true,
+                    label: kGoogleButtonLabel,
+                    onTap: _startGoogle,
+                    excludeSemantics: true,
+                    child: Bouncy(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.ink,
+                          side: const BorderSide(
+                            color: AppColors.border,
+                            width: 1.5,
+                          ),
                         ),
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text(kGoogleButtonLabel),
+                        onPressed: _startGoogle,
                       ),
-                      icon: const Icon(Icons.account_circle_outlined),
-                      label: const Text('Masuk dengan Google'),
-                      onPressed: _startGoogle,
                     ),
                   ),
                   // Sudah diumumkan, jadi hanya untuk yang melihat layar.

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/supabase_config.dart';
 import 'data/app_store.dart';
 import 'screens/splash_screen.dart';
+import 'services/google_auth.dart';
 import 'services/settings.dart';
 import 'theme/app_theme.dart';
 import 'widgets/connecting_banner.dart';
@@ -18,6 +19,8 @@ Future<void> main() async {
   // "Enable accessibility" ditekan. Dinyalakan sejak awal supaya screen reader
   // (NVDA, TalkBack di Chrome) langsung membaca semua label.
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+  // Alamat halaman sebelum Supabase menghapus parameter login dari URL.
+  final startUrl = Uri.base;
   // Alamat server dan status layar sambutan yang tersimpan di perangkat.
   await Settings.load();
   if (SupabaseConfig.isConfigured) {
@@ -27,12 +30,24 @@ Future<void> main() async {
     );
     store.online = true;
   }
-  runApp(const AprevoApp());
+  // Login Google di web memuat ulang halaman: cari hasilnya di sini.
+  final googleReturn = kIsWeb
+      ? googleReturnFrom(
+          url: startUrl,
+          pending: Settings.takeGooglePending(DateTime.now()),
+          hasSession:
+              store.online &&
+              Supabase.instance.client.auth.currentSession != null,
+        )
+      : GoogleReturn.none;
+  runApp(AprevoApp(googleReturn: googleReturn));
   store.api.wakeUp();
 }
 
 class AprevoApp extends StatelessWidget {
-  const AprevoApp({super.key});
+  const AprevoApp({super.key, this.googleReturn = GoogleReturn.none});
+
+  final GoogleReturn googleReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +62,7 @@ class AprevoApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) =>
           KeyboardFocusRing(child: ConnectingBanner(child: child!)),
-      home: const SplashScreen(),
+      home: SplashScreen(googleReturn: googleReturn),
     );
   }
 }

@@ -187,6 +187,7 @@ class _AttendanceSessionFormScreenState
           padding: const EdgeInsets.all(20),
           children: [
             Semantics(
+              container: true,
               header: true,
               child: Text(
                 'Sesi presensi ${widget.subject.name}',
